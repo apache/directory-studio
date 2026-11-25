@@ -37,7 +37,7 @@ pipeline {
       }
       steps {
         script {
-          inTestLab('jdk-11', { sh 'export DISPLAY=:99; env; ps aux' })
+          inTestLab('jdk-21', { sh 'export DISPLAY=:99; env; ps aux' })
         }
       }
       post {
@@ -48,7 +48,7 @@ pipeline {
     }
     stage ('Build and Test') {
       parallel {
-        stage ('Linux Java 11') {
+        stage ('Linux Java 21') {
           options {
             timeout(time: 4, unit: 'HOURS')
             retry(2)
@@ -58,7 +58,7 @@ pipeline {
           }
           steps {
             script {
-              inTestLab('jdk-11', { sh 'export DISPLAY=:99; mvn -V -U -f pom-first.xml clean install && mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests' })
+              inTestLab('jdk-21', { sh 'export DISPLAY=:99; mvn -V -U -f pom-first.xml clean install && mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests' })
             }
           }
           post {
@@ -69,28 +69,7 @@ pipeline {
             }
           }
         }
-        stage ('Linux Java 17') {
-          options {
-            timeout(time: 4, unit: 'HOURS')
-            retry(2)
-          }
-          agent {
-            label 'ubuntu'
-          }
-          steps {
-            script {
-              inTestLab('jdk-17', { sh 'export DISPLAY=:99; mvn -V -U -f pom-first.xml clean install && mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests' })
-            }
-          }
-          post {
-            always {
-              junit '**/target/surefire-reports/*.xml'
-              archiveArtifacts artifacts:'tests/test.integration.ui/screenshots/*', allowEmptyArchive:true
-              deleteDir()
-            }
-          }
-        }
-        stage ('Windows Java 11') {
+        stage ('Windows Java 21') {
           options {
             timeout(time: 4, unit: 'HOURS')
             retry(2)
@@ -101,7 +80,7 @@ pipeline {
           steps {
             bat '''
             rmdir /S /Q F:\\hudson\\m2_repository\\p2\\osgi\\bundle\\org.apache.directory.api.ldap.model
-            set JAVA_HOME=F:\\jenkins\\tools\\java\\latest11
+            set JAVA_HOME=F:\\jenkins\\tools\\java\\latest21
             set MAVEN_OPTS="-Xmx512m"
             call F:\\jenkins\\tools\\maven\\latest3\\bin\\mvn -V -U -f pom-first.xml clean install
             call F:\\jenkins\\tools\\maven\\latest3\\bin\\mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests
