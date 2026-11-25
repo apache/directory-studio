@@ -64,7 +64,22 @@
                 <artifactItem>
                   <groupId>org.apache.poi</groupId>
                   <artifactId>poi</artifactId>
-                  <version>3.9</version>
+                  <version>${org.apache.poi.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.apache.commons</groupId>
+                  <artifactId>commons-math3</artifactId>
+                  <version>${org.apache.commons.math3.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>com.zaxxer</groupId>
+                  <artifactId>SparseBitSet</artifactId>
+                  <version>${com.zaxxer.sparsebitset.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.apache.logging.log4j</groupId>
+                  <artifactId>log4j-api</artifactId>
+                  <version>${org.apache.logging.log4j.version}</version>
                 </artifactItem>
                 <artifactItem>
                   <groupId>org.apache.odftoolkit</groupId>
@@ -79,7 +94,7 @@
                 <artifactItem>
                   <groupId>xerces</groupId>
                   <artifactId>xercesImpl</artifactId>
-                  <version>2.11.0</version>
+                  <version>${xerces.xercesimpl.version}</version>
                 </artifactItem>
                 <artifactItem>
                   <groupId>xml-apis</groupId>
@@ -121,7 +136,15 @@
  org.apache.commons.text,
  org.apache.commons.lang3,
  org.apache.commons.collections4,
+ org.apache.commons.collections4.bidimap,
+ org.apache.commons.collections4.iterators,
+ org.apache.commons.codec,
  org.apache.commons.codec.digest,
+ org.apache.commons.io,
+ org.apache.commons.io.build,
+ org.apache.commons.io.function,
+ org.apache.commons.io.input,
+ org.apache.commons.io.output,
  org.dom4j,
  org.dom4j.io,
  org.xmlpull.v1
@@ -142,10 +165,13 @@
             </Require-Bundle>
 
             <Embed-Directory>lib</Embed-Directory>
-            <Embedded-Artifacts>lib/poi-3.9.jar;g="org.apache.poi";a="poi";v="3.9"</Embedded-Artifacts>
+            <Embedded-Artifacts>lib/poi-${org.apache.poi.version}.jar;g="org.apache.poi";a="poi";v="${org.apache.poi.version}"</Embedded-Artifacts>
             <Bundle-ClassPath>.,
- lib/poi-3.9.jar,
- lib/xercesImpl-2.11.0.jar,
+ lib/poi-${org.apache.poi.version}.jar,
+ lib/commons-math3-${org.apache.commons.math3.version}.jar,
+ lib/SparseBitSet-${com.zaxxer.sparsebitset.version}.jar,
+ lib/log4j-api-${org.apache.logging.log4j.version}.jar,
+ lib/xercesImpl-${xerces.xercesimpl.version}.jar,
  lib/xml-apis-1.4.01.jar,
  lib/odfdom-java-0.8.8-incubating.jar,
  lib/simple-odf-0.7-incubating.jar</Bundle-ClassPath>
