@@ -29,8 +29,8 @@ Apache Directory Studio is a complete directory tooling platform intended to be 
 
 ### Prerequisites
 
-* JDK 11 or newer
-* Maven 3 or newer
+* JDK 21 or newer
+* Maven 3.9.9 or newer
 * Sufficient heap space for Maven: `export MAVEN_OPTS="-Xmx512m"`
 
 ### Build

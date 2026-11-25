@@ -24,11 +24,14 @@
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
       <!-- External jars -->
-      <unit id="bcprov" version="1.62.0"/>
-      <unit id="bcpkix" version="1.62.0"/>
+      <unit id="bcprov" version="${org.bouncycastle.version}.0"/>
+      <unit id="bcpkix" version="${org.bouncycastle.version}.0"/>
+      <unit id="bcutil" version="${org.bouncycastle.version}.0"/>
       <unit id="org.apache.servicemix.bundles.antlr" version="2.7.7.5"/>
-      <unit id="org.apache.servicemix.bundles.dom4j" version="2.1.3.1"/>
+      <unit id="org.dom4j" version="2.2.0.v20250828-1500"/>
       <unit id="org.apache.servicemix.bundles.xpp3" version="1.1.4.c"/>
+      <unit id="slf4j.api" version="${org.slf4j.bundleversion}"/>
+      <unit id="org.apache.commons.logging" version="${commons-logging.bundleversion}"/>
       <unit id="com.github.ben-manes.caffeine" version="${com.github.ben-manes.caffeine.bundleversion}"/>
       <unit id="org.apache.httpcomponents.httpclient" version="${org.apache.httpcomponents.httpclient.bundleversion}"/>
       <unit id="org.apache.httpcomponents.httpcore" version="${org.apache.httpcomponents.httpcore.bundleversion}"/>
@@ -36,10 +39,10 @@
       <!-- Commons jars -->
       <unit id="org.apache.commons.commons-codec" version="${org.apache.commons.codec.bundleversion}"/>
       <unit id="org.apache.commons.commons-collections4" version="${org.apache.commons.collections4.bundleversion}"/>
-      <unit id="org.apache.commons.io" version="${org.apache.commons.io.bundleversion}"/>
+      <unit id="org.apache.commons.commons-io" version="${org.apache.commons.io.bundleversion}"/>
       <unit id="org.apache.commons.lang3" version="${org.apache.commons.lang3.bundleversion}"/>
       <unit id="org.apache.commons.commons-pool2" version="${org.apache.commons.pool.bundleversion}"/>
-      <unit id="org.apache.commons.commons-text" version="${org.apache.commons.text.bundleversion}"/>
+      <unit id="org.apache.commons.text" version="${org.apache.commons.text.bundleversion}"/>
 
       <!-- LDAP API modules -->
       <unit id="org.apache.directory.api.asn1.api" version="${org.apache.directory.api.bundleversion}"/>
@@ -107,43 +110,38 @@
       <!-- MINA module -->
       <unit id="org.apache.mina.core" version="${org.apache.mina.bundleversion}"/>
 
-      <repository location="${basedirUri}/target/repository"/>
+      <repository location="${project.baseUri}target/repository"/>
+      <repository location="https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/release/4.41.0"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <unit id="org.eclipse.rcp.feature.group" version="4.24.0.v20220607-0700"/>
-      <unit id="org.eclipse.rcp.source.feature.group" version="4.24.0.v20220607-0700"/>
-      <unit id="org.eclipse.platform.feature.group" version="4.24.0.v20220607-0700"/>
-      <unit id="org.eclipse.platform.source.feature.group" version="4.24.0.v20220607-0700"/>
-      <unit id="org.eclipse.jdt.feature.group" version="3.18.1200.v20220607-0700"/>
-      <unit id="org.eclipse.jdt.source.feature.group" version="3.18.1200.v20220607-0700"/>
-      <unit id="org.eclipse.pde.feature.group" version="3.14.1200.v20220607-0700"/>
-      <unit id="org.eclipse.pde.source.feature.group" version="3.14.1200.v20220607-0700"/>
-      <unit id="org.eclipse.equinox.p2.user.ui.feature.group" version="2.4.1600.v20220518-1326"/>
-      <unit id="org.eclipse.equinox.executable.feature.group" version="3.8.1700.v20220509-0833"/>
-      <repository location="https://download.eclipse.org/eclipse/updates/4.24"/>
+      <unit id="org.eclipse.rcp.feature.group" version="4.41.0.v20260828-1142"/>
+      <unit id="org.eclipse.platform.feature.group" version="4.41.0.v20260828-1142"/>
+      <unit id="org.eclipse.jdt.feature.group" version="3.20.700.v20260828-1142"/>
+      <unit id="org.eclipse.pde.feature.group" version="3.16.800.v20260828-1142"/>
+      <unit id="org.eclipse.equinox.p2.user.ui.feature.group" version="2.4.3300.v20260809-0656"/>
+      <unit id="org.eclipse.equinox.executable.feature.group" version="3.8.3400.v20260804-1928"/>
+      <repository location="https://download.eclipse.org/eclipse/updates/4.41/R-4.41-202608281142"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <unit id="javax.xml.stream" version="1.0.1.v201004272200"/>
-      <unit id="org.slf4j.api" version="1.7.2.v20121108-1250"/>
-      <unit id="org.slf4j.log4j" version="1.7.2.v20130115-1340"/>
-      <repository location="http://download.eclipse.org/tools/orbit/downloads/2020-12/"/>
+      <unit id="junit-jupiter-api" version="5.14.4"/>
+      <unit id="junit-jupiter-params" version="5.14.4"/>
+      <unit id="org.opentest4j" version="1.3.0"/>
+      <unit id="org.hamcrest" version="3.0.0"/>
+      <repository location="https://download.eclipse.org/eclipse/updates/4.41/R-4.41-202608281142"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <unit id="org.eclipse.swtbot.eclipse.feature.group" version="3.0.0.202006031738"/>
-      <unit id="org.eclipse.swtbot.junit5.feature.group" version="3.0.0.202006031738"/>
-      <unit id="org.hamcrest.core" version="1.3.0.v20180420-1519"/>
-      <unit id="org.hamcrest.library" version="1.3.0.v20180524-2246"/>
-      <unit id="org.apache.log4j" version="1.2.15.v201012070815"/>
-      <repository location="http://download.eclipse.org/technology/swtbot/releases/3.0.0/"/>
+      <unit id="org.eclipse.swtbot.eclipse.feature.group" version="4.3.0.202506021445"/>
+      <unit id="org.eclipse.swtbot.junit5.feature.group" version="4.3.0.202506021445"/>
+      <repository location="https://download.eclipse.org/technology/swtbot/releases/4.3.0/"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
       <unit id="org.eclipse.babel.nls_eclipse_de.feature.group" version="0.0.0"/>
       <unit id="org.eclipse.babel.nls_eclipse_fr.feature.group" version="0.0.0"/>
-      <repository location="http://archive.eclipse.org/technology/babel/update-site/R0.15.1/oxygen"/>
+      <repository location="https://download.eclipse.org/technology/babel/update-site/R0.20.0/2022-12"/>
     </location>
 
   </locations>

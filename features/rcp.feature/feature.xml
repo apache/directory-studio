@@ -225,7 +225,7 @@ http://www.apache.org/licenses/
          unpack="false"/>
 
    <plugin
-         id="org.apache.commons.io"
+         id="org.apache.commons.commons-io"
          download-size="0"
          install-size="0"
          version="0.0.0"
@@ -239,7 +239,7 @@ http://www.apache.org/licenses/
          unpack="false"/>
 
    <plugin
-         id="org.apache.servicemix.bundles.dom4j"
+         id="org.dom4j"
          download-size="0"
          install-size="0"
          version="0.0.0"
@@ -267,7 +267,7 @@ http://www.apache.org/licenses/
          unpack="false"/>
 
    <plugin
-         id="org.apache.commons.commons-text"
+         id="org.apache.commons.text"
          download-size="0"
          install-size="0"
          version="0.0.0"
@@ -309,29 +309,7 @@ http://www.apache.org/licenses/
          unpack="false"/>
 
    <plugin
-         id="javax.xml"
-         download-size="0"
-         install-size="0"
-         version="0.0.0"
-         unpack="false"/>
-
-   <plugin
-         id="javax.xml.stream"
-         download-size="0"
-         install-size="0"
-         version="0.0.0"
-         unpack="false"/>
-
-   <plugin
          id="org.eclipse.jdt.launching"
-         download-size="0"
-         install-size="0"
-         version="0.0.0"
-         unpack="false"/>
-
-   <plugin
-         id="org.eclipse.jdt.launching.macosx"
-         os="macosx"
          download-size="0"
          install-size="0"
          version="0.0.0"
@@ -549,10 +527,10 @@ http://www.apache.org/licenses/
          unpack="false"/>
 
    <plugin
-         id="org.slf4j.api"
+         id="slf4j.api"
          download-size="0"
          install-size="0"
-         version="0.0.0"
+         version="1.7.36"
          unpack="false"/>
 
 </feature>

@@ -30,17 +30,38 @@
 
   <artifactId>org.apache.directory.studio.eclipse-trgt-platform</artifactId>
   <name>Apache Directory Studio Target Platform for Eclipse</name>
-  <packaging>eclipse-target-definition</packaging>
+  <packaging>pom</packaging>
 
   <!-- Step 1: Define the Maven artifacts, that should be added to a P2 repository. -->
   <dependencies>
 
-    <!-- Exclude slf4j, reuse org.slf4j.api provided by Eclipse, see DIRSTUDIO-1068 -->
+    <!--
+      The LDAP API and ApacheDS import org.slf4j in range [1.7,1.8), while the Eclipse
+      platform ships slf4j 2.x, so slf4j-api 1.7.x is published into the local repository.
+    -->
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
       <version>${org.slf4j.version}</version>
-      <scope>provided</scope>
+    </dependency>
+
+    <!--
+      slf4j-api 1.7.x requires the org.slf4j.impl package. At runtime it is provided by the
+      org.apache.directory.studio.slf4j-eclipselog fragment, which is built in the reactor and therefore
+      not available while the target platform is resolved. slf4j-nop only satisfies that requirement
+      during target resolution; it is not part of any feature.
+    -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>${org.slf4j.version}</version>
+    </dependency>
+
+    <!-- Required by httpclient-osgi, no longer part of the Eclipse platform -->
+    <dependency>
+      <groupId>commons-logging</groupId>
+      <artifactId>commons-logging</artifactId>
+      <version>${commons-logging.version}</version>
     </dependency>
 
     <!-- Commons jars -->
@@ -83,14 +104,27 @@
     <!-- Bouncycastle modules -->
     <dependency>
       <groupId>org.bouncycastle</groupId>
-      <artifactId>bcprov-jdk15on</artifactId>
+      <artifactId>bcprov-jdk18on</artifactId>
       <version>${org.bouncycastle.version}</version>
     </dependency>
 
     <dependency>
       <groupId>org.bouncycastle</groupId>
-      <artifactId>bcpkix-jdk15on</artifactId>
+      <artifactId>bcpkix-jdk18on</artifactId>
       <version>${org.bouncycastle.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcutil-jdk18on</artifactId>
+      <version>${org.bouncycastle.version}</version>
+    </dependency>
+
+    <!-- ANTLR 2 runtime used by the OpenLDAP ACL editor -->
+    <dependency>
+      <groupId>org.apache.servicemix.bundles</groupId>
+      <artifactId>org.apache.servicemix.bundles.antlr</artifactId>
+      <version>${org.apache.servicemix.bundles.antlr.version}</version>
     </dependency>
 
     <!-- Mina modules -->
@@ -512,6 +546,11 @@
             <configuration>
               <outputDirectory>${project.basedir}/target/source/plugins</outputDirectory>
               <excludeScope>provided</excludeScope>
+              <!--
+                The ServiceMix dom4j bundle imports javax.xml.stream in range [1.0,2.0), which the JRE
+                exports without a version. The org.dom4j bundle from Eclipse Orbit is used instead.
+              -->
+              <excludeArtifactIds>org.apache.servicemix.bundles.dom4j</excludeArtifactIds>
             </configuration>
           </execution>
         </executions>
@@ -558,26 +597,6 @@
       </plugin>
 
       <plugin>
-        <groupId>org.codehaus.gmaven</groupId>
-        <artifactId>groovy-maven-plugin</artifactId>
-        <version>2.1.1</version>
-        <executions>
-          <execution>
-            <id>set-basedir-uri</id>
-            <phase>validate</phase>
-            <goals>
-              <goal>execute</goal>
-            </goals>
-            <configuration>
-              <source>
-project.properties['basedirUri']=project.basedir.toURI().toString();
-              </source>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-
-      <plugin>
         <artifactId>maven-resources-plugin</artifactId>
         <executions>
           <execution>
@@ -616,6 +635,31 @@ project.properties['basedirUri']=project.basedir.toURI().toString();
             <goals>
               <goal>run</goal>
             </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Install the generated .target file, so modules can be built on their own. The main
+           build (pom.xml) skips install, and this POM uses 'pom' packaging because Tycho 5 would
+           otherwise resolve the target before the local repository it refers to exists. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>attach-target-definition</id>
+            <phase>package</phase>
+            <goals>
+              <goal>attach-artifact</goal>
+            </goals>
+            <configuration>
+              <artifacts>
+                <artifact>
+                  <file>${basedir}/org.apache.directory.studio.eclipse-trgt-platform.target</file>
+                  <type>target</type>
+                </artifact>
+              </artifacts>
+            </configuration>
           </execution>
         </executions>
       </plugin>
