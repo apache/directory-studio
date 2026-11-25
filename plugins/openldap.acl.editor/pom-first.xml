@@ -42,18 +42,50 @@
   
   <build>
     <plugins>
+      <!--
+        Generate the ANTLR 2 parser in a forked JVM: antlr.Tool calls System.exit(), which the
+        antlr-maven-plugin traps with a SecurityManager that Java 18+ no longer allows.
+      -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
-        <artifactId>antlr-maven-plugin</artifactId>
-        <configuration>
-          <grammars>*.g</grammars>
-        </configuration>
-        
+        <artifactId>exec-maven-plugin</artifactId>
         <executions>
           <execution>
+            <id>generate-antlr-sources</id>
+            <phase>generate-sources</phase>
             <goals>
-              <goal>generate</goal>
+              <goal>exec</goal>
             </goals>
+            <configuration>
+              <executable>${java.home}/bin/java</executable>
+              <classpathScope>compile</classpathScope>
+              <workingDirectory>${project.build.directory}/generated-sources/antlr</workingDirectory>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath />
+                <argument>antlr.Tool</argument>
+                <argument>${project.basedir}/src/main/antlr/Acl.g</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>add-antlr-sources</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>add-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>${project.build.directory}/generated-sources/antlr</source>
+              </sources>
+            </configuration>
           </execution>
         </executions>
       </plugin>
