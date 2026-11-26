@@ -41,6 +41,24 @@ public class DnEditorDialogBot extends DialogBot
     }
 
 
+    /**
+     * New (empty) DN values are edited in multi-select mode: a list of DNs with Add and Remove buttons.
+     */
+    public SelectDnDialogBot clickAddButtonExpectingSelectDnDialog()
+    {
+        activate();
+        super.clickButton( "Add..." );
+        return new SelectDnDialogBot();
+    }
+
+
+    public String[] getDnListItems()
+    {
+        activate();
+        return bot.list().getItems();
+    }
+
+
     public void setDnText( String dn )
     {
         activate();
