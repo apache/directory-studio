@@ -74,6 +74,7 @@
     <antlr.version>2.7.7</antlr.version>
     <antlr.bundleversion>2.7.7</antlr.bundleversion>
     <org.apache.servicemix.bundles.antlr.version>2.7.7_5</org.apache.servicemix.bundles.antlr.version>
+    <org.apache.servicemix.bundles.antlr.bundleversion>2.7.7.5</org.apache.servicemix.bundles.antlr.bundleversion>
     <junit.jupiter.version>5.14.4</junit.jupiter.version>
     <junit.platform.version>1.14.4</junit.platform.version>
     <log4j.log4j.version>1.2.17</log4j.log4j.version>
@@ -120,6 +121,9 @@
     <org.bouncycastle.version>1.87</org.bouncycastle.version>
     <org.slf4j.version>1.7.36</org.slf4j.version>
     <org.slf4j.bundleversion>1.7.36</org.slf4j.bundleversion>
+    <!-- dom4j is taken from Eclipse Orbit: the Maven Central jar is not an OSGi bundle -->
+    <org.dom4j.bundleversion>2.2.0.v20250828-1500</org.dom4j.bundleversion>
+    <eclipse.orbit.repository>https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/release/4.41.0</eclipse.orbit.repository>
     <org.xpp3.version>1.1.4.c</org.xpp3.version>
     <org.xpp3.bundleversion>1.1.4.c</org.xpp3.bundleversion>
     <xerces.xercesimpl.version>2.12.2</xerces.xercesimpl.version>

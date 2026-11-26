@@ -49,7 +49,8 @@
       slf4j-api 1.7.x requires the org.slf4j.impl package. At runtime it is provided by the
       org.apache.directory.studio.slf4j-eclipselog fragment, which is built in the reactor and therefore
       not available while the target platform is resolved. slf4j-nop only satisfies that requirement
-      during target resolution; it is not part of any feature.
+      during target resolution: it is published into target/resolution-repository, which is not
+      mirrored into the dependencies update site, and it is not part of any feature.
     -->
     <dependency>
       <groupId>org.slf4j</groupId>
@@ -550,7 +551,18 @@
                 The ServiceMix dom4j bundle imports javax.xml.stream in range [1.0,2.0), which the JRE
                 exports without a version. The org.dom4j bundle from Eclipse Orbit is used instead.
               -->
-              <excludeArtifactIds>org.apache.servicemix.bundles.dom4j</excludeArtifactIds>
+              <excludeArtifactIds>org.apache.servicemix.bundles.dom4j,slf4j-nop</excludeArtifactIds>
+            </configuration>
+          </execution>
+          <execution>
+            <id>copy-bundles-for-resolution-only</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/target/resolution-source/plugins</outputDirectory>
+              <includeArtifactIds>slf4j-nop</includeArtifactIds>
             </configuration>
           </execution>
         </executions>
@@ -567,6 +579,18 @@
             <goals>
               <goal>publish-features-and-bundles</goal>
             </goals>
+          </execution>
+          <execution>
+            <id>publish-bundles-for-resolution-only</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>publish-features-and-bundles</goal>
+            </goals>
+            <configuration>
+              <sourceLocation>${project.build.directory}/resolution-source</sourceLocation>
+              <metadataRepositoryLocation>${project.build.directory}/resolution-repository</metadataRepositoryLocation>
+              <artifactRepositoryLocation>${project.build.directory}/resolution-repository</artifactRepositoryLocation>
+            </configuration>
           </execution>
         </executions>
         <configuration>

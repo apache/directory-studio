@@ -27,8 +27,8 @@
       <unit id="bcprov" version="${org.bouncycastle.version}.0"/>
       <unit id="bcpkix" version="${org.bouncycastle.version}.0"/>
       <unit id="bcutil" version="${org.bouncycastle.version}.0"/>
-      <unit id="org.apache.servicemix.bundles.antlr" version="2.7.7.5"/>
-      <unit id="org.dom4j" version="2.2.0.v20250828-1500"/>
+      <unit id="org.apache.servicemix.bundles.antlr" version="${org.apache.servicemix.bundles.antlr.bundleversion}"/>
+      <unit id="org.dom4j" version="${org.dom4j.bundleversion}"/>
       <unit id="org.apache.servicemix.bundles.xpp3" version="1.1.4.c"/>
       <unit id="slf4j.api" version="${org.slf4j.bundleversion}"/>
       <unit id="org.apache.commons.logging" version="${commons-logging.bundleversion}"/>
@@ -111,7 +111,9 @@
       <unit id="org.apache.mina.core" version="${org.apache.mina.bundleversion}"/>
 
       <repository location="${project.baseUri}target/repository"/>
-      <repository location="https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/release/4.41.0"/>
+      <!-- Bundles only needed to resolve the target platform, not published in any update site -->
+      <repository location="${project.baseUri}target/resolution-repository"/>
+      <repository location="${eclipse.orbit.repository}"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
@@ -125,8 +127,8 @@
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <unit id="junit-jupiter-api" version="5.14.4"/>
-      <unit id="junit-jupiter-params" version="5.14.4"/>
+      <unit id="junit-jupiter-api" version="${junit.jupiter.version}"/>
+      <unit id="junit-jupiter-params" version="${junit.jupiter.version}"/>
       <unit id="org.opentest4j" version="1.3.0"/>
       <unit id="org.hamcrest" version="3.0.0"/>
       <repository location="https://download.eclipse.org/eclipse/updates/4.41/R-4.41-202608281142"/>

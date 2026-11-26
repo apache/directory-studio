@@ -526,6 +526,8 @@ http://www.apache.org/licenses/
          fragment="true"
          unpack="false"/>
 
+   <!-- Must match org.slf4j.bundleversion in the root pom.xml: the Eclipse platform also ships
+        slf4j.api 2.x, so the version used by the LDAP API ([1.7,1.8)) is selected explicitly. -->
    <plugin
          id="slf4j.api"
          download-size="0"
