@@ -106,7 +106,7 @@
  antlr,
  antlr.collections,
  antlr.collections.impl,
- org.slf4j
+ org.slf4j;version="[1.7,1.8)"
             </Import-Package>
             <Require-Bundle>
  org.apache.directory.api.ldap.model;bundle-version="${org.apache.directory.api.bundleversion}",
