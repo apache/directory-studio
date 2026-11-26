@@ -61,10 +61,11 @@ or on Windows :
 
 * Unit tests included in `src/test/java` of each plugin are executed automatically and run in 'test' phase
 * Core integration tests in `tests/test.integration.core` are executed automatically and run in 'integration-test' phase
-* UI integration tests based on SWTBot in `tests/test.integration.ui` are disabled by default. They can be enabled with `-Denable-ui-tests`. A failing test generates a screenshot. To not block the developer computer they can run within a virtual framebuffer:
+* UI integration tests based on SWTBot in `tests/test.integration.ui` are disabled by default. They can be enabled with `-Denable-ui-tests`; the GitHub Actions builds always run them. A failing test generates a screenshot. To not block the developer computer they can run within a virtual framebuffer. They need a window manager (e.g. metacity), otherwise no shell is active after a dialog closes. On Linux with a Wayland session, also set `GDK_BACKEND=x11` so the test windows open on the virtual display:
 
-    export DISPLAY=:99
-    Xvfb :99 -screen 0 1024x768x16 &
+    export DISPLAY=:99 GDK_BACKEND=x11
+    Xvfb :99 -screen 0 1920x1200x24 &
+    metacity --sm-disable --replace &
 
 * The core and UI integration tests run against ApacheDS, OpenLDAP, and 389ds. The ApacheDS is always started in embedded mode. The others are expected to run, e.g. with the following commands, otherwise those tests are skipped. 
 
