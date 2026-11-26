@@ -71,8 +71,8 @@ jobs:
     #    uses a compiled language
 
     - run: |
-        mvn -f pom-first.xml clean install
-        mvn clean install
+        ./mvnw -B -V -f pom-first.xml clean install
+        ./mvnw -B -V clean install
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4.39.5

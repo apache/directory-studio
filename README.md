@@ -30,7 +30,7 @@ Apache Directory Studio is a complete directory tooling platform intended to be 
 ### Prerequisites
 
 * JDK 21 or newer
-* Maven 3.9.9 or newer
+* Maven 3.9.9 or newer, or the included Maven Wrapper (`./mvnw`, `mvnw.cmd`), which downloads the pinned Maven version
 * Sufficient heap space for Maven: `export MAVEN_OPTS="-Xmx512m"`
 
 ### Build
@@ -41,11 +41,11 @@ You can use either of those two methods to build the project :
 
 Build the 'Eclipse Target Platform' and generate MANIFEST.MF files first
 
-    mvn -f pom-first.xml clean install
+    ./mvnw -f pom-first.xml clean install
 
 Build the main eclipse artifacts using Tycho
 
-    mvn clean install
+    ./mvnw clean install
 
 #### Use the script  (which runs the two previous commands)
 

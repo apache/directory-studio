@@ -71,7 +71,7 @@ docker run -it --rm \
     --link=kerby:kerby.example.com \
     --link=openldap:openldap.example.com -e OPENLDAP_HOST=openldap.example.com -e OPENLDAP_PORT=389 -e OPENLDAP_PORT_SSL=636 \
     --link=fedora389ds:fedora389ds.example.com -e FEDORA_389DS_HOST=fedora389ds.example.com -e FEDORA_389DS_PORT=3389 -e FEDORA_389DS_PORT_SSL=3636 \
-    apachedirectory/maven-build:jdk-11 bash -c "mvn -V -f pom-first.xml clean install && mvn -V clean install -Denable-ui-tests"
+    apachedirectory/maven-build:jdk-21 bash -c "./mvnw -V -f pom-first.xml clean install && ./mvnw -V clean install -Denable-ui-tests"
 
 ```
 

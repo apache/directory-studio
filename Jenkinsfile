@@ -58,7 +58,7 @@ pipeline {
           }
           steps {
             script {
-              inTestLab('jdk-21', { sh 'export DISPLAY=:99; mvn -V -U -f pom-first.xml clean install && mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests' })
+              inTestLab('jdk-21', { sh 'export DISPLAY=:99; ./mvnw -V -U -f pom-first.xml clean install && ./mvnw -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests' })
             }
           }
           post {
@@ -82,8 +82,8 @@ pipeline {
             rmdir /S /Q F:\\hudson\\m2_repository\\p2\\osgi\\bundle\\org.apache.directory.api.ldap.model
             set JAVA_HOME=F:\\jenkins\\tools\\java\\latest21
             set MAVEN_OPTS="-Xmx512m"
-            call F:\\jenkins\\tools\\maven\\latest3\\bin\\mvn -V -U -f pom-first.xml clean install
-            call F:\\jenkins\\tools\\maven\\latest3\\bin\\mvn -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests
+            call mvnw.cmd -V -U -f pom-first.xml clean install
+            call mvnw.cmd -V clean install -Dorg.eclipse.swtbot.search.timeout=20000 -Denable-ui-tests
             '''
           }
           post {
