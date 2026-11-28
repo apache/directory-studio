@@ -411,10 +411,19 @@ public class DirectoryApiConnectionWrapperTest
 
 
     /**
+     * The Java DIGEST-MD5 client picks 3DES for auth-conf (which testSaslDigestMd5BindPlain always requests),
+     * and the Cyrus SASL DIGEST-MD5 plugin of the
+     * 389ds test image fails with "failed to init cipher '3des'" (RC4 and DES work). Remove the exclusions
+     * when 3DES works again in that plugin.
+     */
+    private static final String FEDORA_389DS_NO_3DES = "Cyrus SASL in the 389ds image cannot init the 3DES cipher";
+
+
+    /**
      * Test binding to the server using SASL auth and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_3DES)
     public void testSaslDigestMd5BindAuthPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH );
@@ -519,7 +528,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and ldaps:// encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_3DES)
     public void testSaslDigestMd5BindAuthConfLdaps( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindLdaps( ldapServer, SaslQoP.AUTH_CONF );
@@ -579,7 +588,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and StartTLS encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_3DES)
     public void testSaslDigestMd5BindAuthConfStartTls( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindStartTls( ldapServer, SaslQoP.AUTH_CONF );
