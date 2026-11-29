@@ -125,6 +125,11 @@
       <id>linux-x86_64</id>
     </profile>
     
+    <!-- Profile for Linux aarch64 -->
+    <profile>
+      <id>linux-aarch64</id>
+    </profile>
+
     <!-- Profile for Linux PPC -->
     <profile>
       <id>linux-ppc</id>
@@ -140,6 +145,7 @@
     <activeProfile>macosx</activeProfile>
     <activeProfile>linux-x86</activeProfile>
     <activeProfile>linux-x86_64</activeProfile>
+    <activeProfile>linux-aarch64</activeProfile>
     <activeProfile>linux-ppc</activeProfile>
   </activeProfiles>
   
