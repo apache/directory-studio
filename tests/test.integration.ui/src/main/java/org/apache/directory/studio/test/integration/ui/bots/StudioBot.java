@@ -257,7 +257,7 @@ public class StudioBot
         }
         else
         {
-            new SWTBot().menu( "Window" ).menu( "Preferences" ).click();
+            new SWTBot().menu( "Window" ).menu( "Preferences..." ).click();
         }
         return new PreferencesBot();
     }

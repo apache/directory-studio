@@ -28,6 +28,7 @@ import static org.apache.directory.studio.test.integration.junit5.TestFixture.MU
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.USER1_DN;
 import static org.hamcrest.CoreMatchers.startsWith;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -315,11 +316,12 @@ public class EntryEditorTest extends AbstractTestBase
         wizardBot.typeAttributeType( "member" );
         DnEditorDialogBot dnEditorBot = wizardBot.clickFinishButtonExpectingDnEditor();
         assertTrue( dnEditorBot.isVisible() );
-        SelectDnDialogBot selectDnBot = dnEditorBot.clickBrowseButtonExpectingSelectDnDialog();
+        SelectDnDialogBot selectDnBot = dnEditorBot.clickAddButtonExpectingSelectDnDialog();
         assertTrue( selectDnBot.isVisible() );
         selectDnBot.selectEntry( ArrayUtils.remove( path( MULTI_VALUED_RDN_DN ), 0 ) );
         selectDnBot.clickOkButton();
-        assertEquals( MULTI_VALUED_RDN_DN.getName(), dnEditorBot.getDnText() );
+        assertArrayEquals( new String[]
+            { MULTI_VALUED_RDN_DN.getName() }, dnEditorBot.getDnListItems() );
         dnEditorBot.clickOkButton();
 
         // assert value after saved and reloaded from server

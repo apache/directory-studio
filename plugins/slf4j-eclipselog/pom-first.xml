@@ -46,7 +46,7 @@
           <instructions>
             <Bundle-SymbolicName>${project.artifactId};singleton:=true</Bundle-SymbolicName>
             <Bundle-Localization>plugin</Bundle-Localization>
-            <Fragment-Host>org.slf4j.api</Fragment-Host>
+            <Fragment-Host>slf4j.api;bundle-version="[1.7,1.8)"</Fragment-Host>
             
             <Export-Package>org.slf4j.impl</Export-Package>
             
@@ -54,7 +54,7 @@
             </Import-Package>
             
             <Require-Bundle>
- org.slf4j.api,
+ slf4j.api;bundle-version="[1.7,1.8)",
  org.eclipse.core.runtime
             </Require-Bundle>
           </instructions>

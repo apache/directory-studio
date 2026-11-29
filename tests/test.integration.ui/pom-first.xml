@@ -47,14 +47,14 @@
             <Eclipse-LazyStart>true</Eclipse-LazyStart>
             <Bundle-Activator>org.apache.directory.studio.test.integration.ui.Activator</Bundle-Activator>
             
-            <Require-Bundle>org.junit.jupiter.api;bundle-version="5.7.0",
- org.junit.jupiter.params;bundle-version="5.7.0",
- org.opentest4j;bundle-version="1.2.0",
- org.hamcrest.library;bundle-version="1.3.0",
- org.eclipse.swtbot.eclipse.finder;bundle-version="3.0.0",
- org.eclipse.swtbot.eclipse.core;bundle-version="3.0.0",
- org.eclipse.swtbot.forms.finder;bundle-version="3.0.0",
- org.eclipse.swtbot.junit5_x;bundle-version="3.0.0",
+            <Require-Bundle>junit-jupiter-api;bundle-version="[5.14.0,6.0.0)",
+ junit-jupiter-params;bundle-version="[5.14.0,6.0.0)",
+ org.opentest4j;bundle-version="1.3.0",
+ org.hamcrest;bundle-version="3.0.0",
+ org.eclipse.swtbot.eclipse.finder;bundle-version="4.3.0",
+ org.eclipse.swtbot.eclipse.core;bundle-version="4.3.0",
+ org.eclipse.swtbot.forms.finder;bundle-version="4.3.0",
+ org.eclipse.swtbot.junit5_x;bundle-version="4.3.0",
  
  org.apache.directory.server.apacheds-test-framework;bundle-version="${org.apache.directory.server.version}",
  org.apache.directory.server.annotations;bundle-version="${org.apache.directory.server.version}",
@@ -110,7 +110,6 @@
             <Import-Package>org.apache.commons.lang3,
  org.apache.commons.codec.digest,
  org.apache.http.conn.ssl,
- org.apache.log4j,
  org.bouncycastle.asn1,
  org.bouncycastle.asn1.x509,
  org.bouncycastle.jce.provider,

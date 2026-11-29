@@ -69,6 +69,30 @@
               <mirrorMetadataOnly>false</mirrorMetadataOnly>
             </configuration>
           </execution>
+          <!-- org.dom4j is not in the local target platform repository, it comes from Eclipse Orbit -->
+          <execution>
+            <id>mirror-orbit-bundles</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>mirror</goal>
+            </goals>
+            <configuration>
+              <source>
+                <repository>
+                  <url>${eclipse.orbit.repository}</url>
+                </repository>
+              </source>
+              <ius>
+                <iu>
+                  <id>org.dom4j</id>
+                  <version>${org.dom4j.bundleversion}</version>
+                </iu>
+              </ius>
+              <followStrictOnly>true</followStrictOnly>
+              <append>true</append>
+              <mirrorMetadataOnly>false</mirrorMetadataOnly>
+            </configuration>
+          </execution>
         </executions>
       </plugin>
 

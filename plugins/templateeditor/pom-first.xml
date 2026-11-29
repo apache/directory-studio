@@ -63,7 +63,7 @@
               org.apache.commons.collections4.multimap,
               org.dom4j,
               org.dom4j.io,
-              org.slf4j
+              org.slf4j;version="[1.7,1.8)"
             </Import-Package>
             
             <Require-Bundle>

@@ -3,6 +3,7 @@
 .settings
 .pmd
 target/
+.tycho-consumer-pom.xml
 META-INF/
 eclipse-trgt-platform/org.apache.directory.studio.eclipse-trgt-platform.target
 plugins/ldapbrowser.core/lib/

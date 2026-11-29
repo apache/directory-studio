@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.directory.studio.connection.core.Connection;
 import org.apache.directory.studio.connection.core.Connection.AliasDereferencingMethod;
 import org.apache.directory.studio.connection.core.Connection.ReferralHandlingMethod;
@@ -46,6 +47,7 @@ import org.apache.directory.studio.test.integration.ui.bots.HexEditorDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewAttributeWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewEntryWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.ReferralDialogBot;
+import org.apache.directory.studio.test.integration.ui.bots.SelectDnDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.SubtreeSpecificationEditorDialogBot;
 import org.apache.directory.studio.test.integration.ui.utils.ResourceUtils;
 import org.eclipse.swtbot.swt.finder.exceptions.WidgetNotFoundException;
@@ -267,7 +269,9 @@ public class NewEntryWizardTest extends AbstractTestBase
 
         DnEditorDialogBot dnEditorBot = new DnEditorDialogBot();
         dnEditorBot.setWaitAfterClickOkButton( false );
-        dnEditorBot.setDnText( USER1_DN.getName() );
+        SelectDnDialogBot selectDnBot = dnEditorBot.clickAddButtonExpectingSelectDnDialog();
+        selectDnBot.selectEntry( ArrayUtils.remove( path( USER1_DN ), 0 ) );
+        selectDnBot.clickOkButton();
         dnEditorBot.clickOkButton();
         wizardBot.clickFinishButton();
 
