@@ -38,7 +38,8 @@ We release the following artifacts:
     * the main features (LDAP Browser, Schema Editor, ApacheDS)
     * dependencies
 * Product archives and installers for
-    * Linux GTK 64bit tar.gz
+    * Linux GTK x86_64 tar.gz
+    * Linux GTK aarch64 tar.gz
     * maxOS 64bit dmg
     * Windows 64bit exe installer and zip
 * Userguides
