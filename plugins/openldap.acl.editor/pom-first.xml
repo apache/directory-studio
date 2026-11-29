@@ -42,18 +42,58 @@
   
   <build>
     <plugins>
+      <!--
+        Generate the ACL parser with ANTLR 2 in a forked JVM. The
+        antlr-maven-plugin installs a Java Security Manager, which JDK 18+
+        rejects by default and JDK 24+ no longer supports.
+      -->
       <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>antlr-maven-plugin</artifactId>
-        <configuration>
-          <grammars>*.g</grammars>
-        </configuration>
-        
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <dependencies>
+          <dependency>
+            <groupId>antlr</groupId>
+            <artifactId>antlr</artifactId>
+            <version>${antlr.version}</version>
+          </dependency>
+        </dependencies>
         <executions>
           <execution>
+            <id>generate-antlr-sources</id>
+            <phase>generate-sources</phase>
             <goals>
-              <goal>generate</goal>
+              <goal>run</goal>
             </goals>
+            <configuration>
+              <target>
+                <mkdir dir="${project.build.directory}/generated-sources/antlr/org/apache/directory/studio/openldap/config/acl/model"/>
+                <java classname="antlr.Tool" fork="true" failonerror="true" classpathref="maven.plugin.classpath">
+                  <arg value="-o"/>
+                  <arg value="${project.build.directory}/generated-sources/antlr/org/apache/directory/studio/openldap/config/acl/model"/>
+                  <arg value="${project.basedir}/src/main/antlr/Acl.g"/>
+                </java>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <id>add-antlr-sources</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>add-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>${project.build.directory}/generated-sources/antlr</source>
+              </sources>
+            </configuration>
           </execution>
         </executions>
       </plugin>
