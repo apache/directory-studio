@@ -123,6 +123,17 @@ public class TestFixture
 
     public static final String TEST_FIXTURE_LDIF = "TestFixture.ldif";
 
+
+    /**
+     * Since the change for its issue 4308 (2022), 389ds does not return smart referrals for base searches and for
+     * add, modify and delete operations on or below a referral entry: an inverted check in back-ldbm/cache.c never
+     * sets SLAPI_ENTRY_FLAG_REFERRAL.
+     * Remove the exclusions when the 389ds test image contains the fix for
+     * https://github.com/389ds/389-ds-base/issues/8196.
+     */
+    public static final String FEDORA_389DS_NO_REFERRALS =
+        "389ds does not return referrals for updates, see 389ds issue 8196";
+
     public static final Dn CONTEXT_DN = dn( "dc=example,dc=org" );
 
     public static final Dn MISC_DN = dn( "ou=misc", CONTEXT_DN );

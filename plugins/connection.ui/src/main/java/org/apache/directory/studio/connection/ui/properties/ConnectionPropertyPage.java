@@ -126,6 +126,22 @@ public class ConnectionPropertyPage extends PropertyPage implements ConnectionPa
      */
     private void validate()
     {
+        // An error on any tab, for example a no longer supported authentication method of a stored connection,
+        // prevents applying the properties, whichever tab is selected
+        for ( ConnectionParameterPage page : pages )
+        {
+            if ( page.getErrorMessage() != null )
+            {
+                setMessage( null );
+                setErrorMessage( page.getErrorMessage() );
+                setValid( false );
+
+                return;
+            }
+        }
+
+        setErrorMessage( null );
+
         int index = tabFolder.getSelectionIndex();
         
         if ( index >= 0 )
@@ -144,12 +160,7 @@ public class ConnectionPropertyPage extends PropertyPage implements ConnectionPa
             {
                 setMessage( null );
             }
-            
-            if ( page.getErrorMessage() != null )
-            {
-                setErrorMessage( page.getErrorMessage() );
-            }
-            
+
             setValid( page.isValid() );
         }
         else
@@ -168,19 +179,9 @@ public class ConnectionPropertyPage extends PropertyPage implements ConnectionPa
                 {
                     setMessage( null );
                 }
-
-                if ( page.getErrorMessage() != null )
-                {
-                    
-                    setErrorMessage( page.getErrorMessage() );
-                    setValid( page.isValid() );
-                    
-                    return;
-                }
             }
 
             setMessage( null );
-            setErrorMessage( null );
             setValid( true );
         }
     }
@@ -254,6 +255,8 @@ public class ConnectionPropertyPage extends PropertyPage implements ConnectionPa
                 tabs[i].setText( pages[i].getPageName() );
                 tabs[i].setControl( composite );
             }
+
+            validate();
 
             return tabFolder;
         }

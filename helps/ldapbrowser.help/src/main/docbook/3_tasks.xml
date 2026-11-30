@@ -225,7 +225,7 @@
 							<row>
 								<entry>X-AUTH-METHOD</entry>
 								<entry>The authentication to use.</entry>
-								<entry>Anonymous, Simple, DIGEST-MD5, CRAM-MD5</entry>
+								<entry>Anonymous, Simple, CRAM-MD5 (DIGEST-MD5 is no longer supported)</entry>
 								<entry>Simple imf X-BIND-USER is present, else Anonymous</entry>
 							</row>
 							<row>

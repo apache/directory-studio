@@ -51,7 +51,22 @@
                 <artifactItem>
                   <groupId>org.apache.poi</groupId>
                   <artifactId>poi</artifactId>
-                  <version>3.9</version>
+                  <version>${org.apache.poi.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.apache.commons</groupId>
+                  <artifactId>commons-math3</artifactId>
+                  <version>${org.apache.commons.math3.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>com.zaxxer</groupId>
+                  <artifactId>SparseBitSet</artifactId>
+                  <version>${com.zaxxer.sparsebitset.version}</version>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.apache.logging.log4j</groupId>
+                  <artifactId>log4j-api</artifactId>
+                  <version>${org.apache.logging.log4j.version}</version>
                 </artifactItem>
               </artifactItems>
             </configuration>

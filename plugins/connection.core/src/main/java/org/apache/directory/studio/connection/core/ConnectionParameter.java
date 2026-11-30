@@ -77,7 +77,14 @@ public class ConnectionParameter
         /** Simple authentication, simple bind. */
         SIMPLE(1),
 
-        /** SASL authentication using DIGEST-MD5. */
+        /**
+         * SASL authentication using DIGEST-MD5.
+         *
+         * @deprecated DIGEST-MD5 is historic (RFC 6331) and its security layer ciphers are broken, so Studio no longer
+         *     binds with it. The value remains so that stored connections and LDAP URLs that use it still load and
+         *     can be changed to another authentication method.
+         */
+        @Deprecated
         SASL_DIGEST_MD5(2),
 
         /** SASL authentication using CRAM-MD5. */

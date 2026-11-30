@@ -48,7 +48,7 @@ import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.eclipse.core.runtime.Preferences;
 
@@ -186,7 +186,7 @@ public class ExportXlsRunnable implements StudioConnectionRunnableWithProgress
             for ( short j = 0; row != null && j <= row.getLastCellNum(); j++ )
             {
                 HSSFCell cell = row.getCell( j );
-                if ( cell != null && cell.getCellType() == HSSFCell.CELL_TYPE_STRING )
+                if ( cell != null && cell.getCellType() == CellType.STRING )
                 {
                     String value = cell.getStringCellValue();
 
@@ -330,9 +330,7 @@ public class ExportXlsRunnable implements StudioConnectionRunnableWithProgress
 
     private static HSSFCell createStringCell( HSSFRow row, int cellNum )
     {
-        HSSFCell cell = row.createCell( cellNum );
-        cell.setCellType( Cell.CELL_TYPE_STRING );
-        return cell;
+        return row.createCell( cellNum, CellType.STRING );
     }
 
 }

@@ -24,7 +24,6 @@ package org.apache.directory.studio.test.integration.junit5;
 import static org.apache.directory.studio.test.integration.junit5.Constants.LOCALHOST;
 
 import java.io.File;
-import java.util.Collections;
 import java.util.stream.Collectors;
 
 import org.apache.directory.server.core.api.DirectoryService;
@@ -36,7 +35,6 @@ import org.apache.directory.server.ldap.handlers.extended.StartTlsHandler;
 import org.apache.directory.server.ldap.handlers.extended.WhoAmIHandler;
 import org.apache.directory.server.ldap.handlers.sasl.SimpleMechanismHandler;
 import org.apache.directory.server.ldap.handlers.sasl.cramMD5.CramMd5MechanismHandler;
-import org.apache.directory.server.ldap.handlers.sasl.digestMD5.DigestMd5MechanismHandler;
 import org.apache.directory.server.protocol.shared.transport.TcpTransport;
 import org.apache.directory.server.protocol.shared.transport.Transport;
 import org.apache.mina.util.AvailablePortFinder;
@@ -98,8 +96,6 @@ public class ApacheDirectoryServer extends TestLdapServer
 
             server.addSaslMechanismHandler( "SIMPLE", new SimpleMechanismHandler() );
             server.addSaslMechanismHandler( "CRAM-MD5", new CramMd5MechanismHandler() );
-            server.addSaslMechanismHandler( "DIGEST-MD5", new DigestMd5MechanismHandler() );
-            server.setSaslRealms( Collections.singletonList( "EXAMPLE.ORG" ) );
             server.setSaslHost( getHost() );
             server.setSearchBaseDn( TestFixture.CONTEXT_DN.getName() );
 

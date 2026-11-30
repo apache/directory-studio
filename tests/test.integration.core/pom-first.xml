@@ -49,10 +49,10 @@
             
             <Export-Package>org.apache.directory.studio.test.integration.junit5</Export-Package>
             
-            <Require-Bundle>org.hamcrest.library;bundle-version="1.3.0",
- org.junit.jupiter.api;bundle-version="5.7.0",
- org.junit.jupiter.params;bundle-version="5.7.0",
- org.opentest4j;bundle-version="1.2.0",
+            <Require-Bundle>org.hamcrest;bundle-version="3.0.0",
+ junit-jupiter-api;bundle-version="[5.14.0,6.0.0)",
+ junit-jupiter-params;bundle-version="[5.14.0,6.0.0)",
+ org.opentest4j;bundle-version="1.3.0",
 
  org.apache.directory.server.apacheds-test-framework;bundle-version="${org.apache.directory.server.version}",
  org.apache.directory.server.annotations;bundle-version="${org.apache.directory.server.version}",
@@ -81,8 +81,7 @@
  org.apache.directory.studio.ldapbrowser.core,
  org.apache.directory.studio.ldifparser,
  org.eclipse.core.runtime,
- org.eclipse.ui,
- javax.annotation</Require-Bundle>
+ org.eclipse.ui</Require-Bundle>
             
             <Import-Package>org.apache.commons.codec.digest,
  org.apache.commons.lang3,

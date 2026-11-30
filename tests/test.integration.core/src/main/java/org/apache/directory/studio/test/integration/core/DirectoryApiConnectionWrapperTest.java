@@ -22,6 +22,7 @@ package org.apache.directory.studio.test.integration.core;
 
 
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.CONTEXT_DN;
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.FEDORA_389DS_NO_REFERRALS;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC111_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.REFERRALS_DN;
@@ -411,62 +412,6 @@ public class DirectoryApiConnectionWrapperTest
 
 
     /**
-     * Test binding to the server using SASL auth and no encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testSaslDigestMd5BindAuthPlain( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-int and no encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthIntPlain( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_INT );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-conf and no encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthConfPlain( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_CONF );
-    }
-
-
-    private void testSaslDigestMd5BindPlain( TestLdapServer ldapServer, SaslQoP saslQoP )
-    {
-        ldapServer.setConfidentialityRequired( false );
-        StudioProgressMonitor monitor = getProgressMonitor();
-        Connection connection = getConnection( monitor, ldapServer, "user.1", "password" );
-        connection.setAuthMethod( AuthenticationMethod.SASL_DIGEST_MD5 );
-        connection.getConnectionParameter().setSaslQop( SaslQoP.AUTH_CONF );
-
-        assertFalse( connectionWrapper.isConnected() );
-
-        connectionWrapper.connect( monitor );
-        connectionWrapper.bind( monitor );
-
-        assertTrue( connectionWrapper.isConnected() );
-        assertFalse( connectionWrapper.isSecured() );
-        assertNull( monitor.getException() );
-
-        connectionWrapper.unbind();
-        connectionWrapper.disconnect();
-        assertFalse( connectionWrapper.isConnected() );
-    }
-
-
-    /**
      * Test binding to the server using SASL and no encryption should fail if the server requires confidentially.
      */
     @ParameterizedTest
@@ -476,7 +421,7 @@ public class DirectoryApiConnectionWrapperTest
         ldapServer.setConfidentialityRequired( true );
         StudioProgressMonitor monitor = getProgressMonitor();
         Connection connection = getConnection( monitor, ldapServer, "user.1", "password" );
-        connection.setAuthMethod( AuthenticationMethod.SASL_DIGEST_MD5 );
+        connection.setAuthMethod( AuthenticationMethod.SASL_CRAM_MD5 );
 
         assertFalse( connectionWrapper.isConnected() );
 
@@ -494,121 +439,25 @@ public class DirectoryApiConnectionWrapperTest
 
 
     /**
-     * Test binding to the server using SASL auth and ldaps:// encryption.
+     * Test that a stored connection with the no longer supported DIGEST-MD5 authentication fails to bind with a clear
+     * message, without sending a bind request.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthLdaps( TestLdapServer ldapServer )
+    @LdapServersSource
+    @SuppressWarnings("deprecation")
+    public void testSaslDigestMd5BindNotSupported( TestLdapServer ldapServer )
     {
-        testSaslDigestMd5BindLdaps( ldapServer, SaslQoP.AUTH );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-int and ldaps:// encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthIntLdaps( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindLdaps( ldapServer, SaslQoP.AUTH_INT );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-conf and ldaps:// encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testSaslDigestMd5BindAuthConfLdaps( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindLdaps( ldapServer, SaslQoP.AUTH_CONF );
-    }
-
-
-    private void testSaslDigestMd5BindLdaps( TestLdapServer ldapServer, SaslQoP saslQoP )
-    {
-        ldapServer.setConfidentialityRequired( true );
         StudioProgressMonitor monitor = getProgressMonitor();
         Connection connection = getConnection( monitor, ldapServer, "user.1", "password" );
-        connection.setPort( ldapServer.getPortSSL() );
-        connection.setEncryptionMethod( EncryptionMethod.LDAPS );
         connection.setAuthMethod( AuthenticationMethod.SASL_DIGEST_MD5 );
-        connection.getConnectionParameter().setSaslQop( saslQoP );
-        acceptAllCertificates();
-
-        assertFalse( connectionWrapper.isConnected() );
 
         connectionWrapper.connect( monitor );
         connectionWrapper.bind( monitor );
 
-        assertTrue( connectionWrapper.isConnected() );
-        assertTrue( connectionWrapper.isSecured() );
-        assertSslSession( ldapServer );
-        assertNull( monitor.getException() );
-
-        connectionWrapper.unbind();
-        connectionWrapper.disconnect();
         assertFalse( connectionWrapper.isConnected() );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth and StartTLS encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthStartTls( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindStartTls( ldapServer, SaslQoP.AUTH );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-int and StartTLS encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
-    public void testSaslDigestMd5BindAuthIntStartTls( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindStartTls( ldapServer, SaslQoP.AUTH_INT );
-    }
-
-
-    /**
-     * Test binding to the server using SASL auth-conf and StartTLS encryption.
-     */
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testSaslDigestMd5BindAuthConfStartTls( TestLdapServer ldapServer )
-    {
-        testSaslDigestMd5BindStartTls( ldapServer, SaslQoP.AUTH_CONF );
-    }
-
-
-    private void testSaslDigestMd5BindStartTls( TestLdapServer ldapServer, SaslQoP saslQoP )
-    {
-        ldapServer.setConfidentialityRequired( true );
-        StudioProgressMonitor monitor = getProgressMonitor();
-        Connection connection = getConnection( monitor, ldapServer, "user.1", "password" );
-        connection.setEncryptionMethod( EncryptionMethod.START_TLS );
-        connection.setAuthMethod( AuthenticationMethod.SASL_DIGEST_MD5 );
-        connection.getConnectionParameter().setSaslQop( saslQoP );
-        acceptAllCertificates();
-
-        assertFalse( connectionWrapper.isConnected() );
-
-        connectionWrapper.connect( monitor );
-        connectionWrapper.bind( monitor );
-
-        assertTrue( connectionWrapper.isConnected() );
-        assertTrue( connectionWrapper.isSecured() );
-        assertSslSession( ldapServer );
-        assertNull( monitor.getException() );
-
-        connectionWrapper.unbind();
-        connectionWrapper.disconnect();
-        assertFalse( connectionWrapper.isConnected() );
+        assertNotNull( monitor.getException() );
+        assertTrue( monitor.getException().getMessage().contains( "DIGEST-MD5 authentication is no longer supported" ),
+            monitor.getException().getMessage() );
     }
 
 
@@ -1246,7 +1095,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1265,7 +1114,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1284,7 +1133,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn referralDn = dn( "uid=user.X", REFERRAL_LOOP_1_DN );
@@ -1331,7 +1180,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1358,7 +1207,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1385,7 +1234,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1436,7 +1285,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1458,7 +1307,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1480,7 +1329,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );

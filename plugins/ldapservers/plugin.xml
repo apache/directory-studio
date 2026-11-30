@@ -25,7 +25,7 @@
       point="org.eclipse.ui.views">
     <category
         id="org.apache.directory.studio.ldapservers.view.category"
-        name="%View_ServersView_name" />
+        name="%View_Category_name" />
     <view
         category="org.apache.directory.studio.ldapservers.view.category"
         class="org.apache.directory.studio.ldapservers.views.ServersView"

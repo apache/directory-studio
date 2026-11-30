@@ -124,7 +124,6 @@
 								<listitem>Anonymous Authentication: connects to the directory without authentication.</listitem>
 								<listitem>Simple Authentication: uses simple authentication using a bind DN and password, the credentials are transmitted in clear-text over the network.</listitem>
 								<listitem>CRAM-MD5 (SASL): authenticates to the directory using a challenge-response authentication mechanism, the credentials are not transmitted in clear-text over the network.</listitem>
-								<listitem>DIGEST-MD5 (SASL): another challenge-response authentication mechanism, additionally you could define your realm and QoP parameters.</listitem>
 								<listitem>GSSAPI (Kerberos): users Kerberos based authentication, additional parameters could be defined.</listitem>
 							</itemizedlist>
 						</entry>
@@ -188,10 +187,6 @@
 					</row>
 				</thead>
 				<tbody>						
-					<row>
-						<entry>SASL Realm</entry>
-						<entry>The SASL Relam used to bind, only applicaple if DIGEST-MD5 is choosen.</entry>
-					</row>
 					<row>
 						<entry>Quality of Protection</entry>
 						<entry>The QoP to use: authentication only, with integrity protection, 

@@ -20,6 +20,6 @@ REM under the License.
 
 REM This script do a full build of Studio (including the MANIFEST generation and the P2 local repository construction)
 
-call mvn -f pom-first.xml clean install
-call mvn clean install
+call "%~dp0mvnw.cmd" -f pom-first.xml clean install
+call "%~dp0mvnw.cmd" clean install
 

@@ -133,7 +133,6 @@ public class ApplicationWorkbenchWindowAdvisor extends WorkbenchWindowAdvisor
         configurer.setShowStatusLine( false );
         configurer.setShowPerspectiveBar( true );
         configurer.setShowProgressIndicator( true );
-        configurer.setShowFastViewBars( true );
 
         // hopk up the listeners to update the window title
         // adapted from org.eclipse.ui.internal.ide.application.IDEWorkbenchWindowAdvisor 
