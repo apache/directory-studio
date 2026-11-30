@@ -19,7 +19,8 @@
 # SWTBot UI tests. apachedirectory/maven-build:jdk-21 is published for arm64 only and has no
 # window manager; without one, no shell is active after a dialog closes and UI tests fail.
 # The GSSAPI tests call /usr/bin/kinit from krb5-user.
-FROM eclipse-temurin:21-jdk-noble
+# The base image is pinned by version and digest; Dependabot proposes updates.
+FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:5f9489c60984e9715afba8e7da353e9d78d2a38c0517662f5cc29fc8094efe1f
 
 RUN apt-get -q update \
   && DEBIAN_FRONTEND=noninteractive apt-get -q install -y --no-install-recommends \

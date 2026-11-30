@@ -21,6 +21,7 @@
 package org.apache.directory.studio.test.integration.ui;
 
 
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.FEDORA_389DS_NO_REFERRALS;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.REFERRAL_TO_MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.TARGET_DN;
@@ -367,7 +368,7 @@ public class NewEntryWizardTest extends AbstractTestBase
      * No error should occur and the wizard is not closed.
      */
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testCreateEntryBelowReferralObjectCancel( TestLdapServer server ) throws Exception
     {
         // set ManageDsaIT control
@@ -416,7 +417,7 @@ public class NewEntryWizardTest extends AbstractTestBase
      * The entry is created under the target entry.
      */
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testCreateEntryBelowReferralObjectFollow( TestLdapServer server ) throws Exception
     {
         // set ManageDsaIT control

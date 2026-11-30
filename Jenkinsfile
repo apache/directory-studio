@@ -119,17 +119,16 @@ pipeline {
 }
 
 def inTestLab(Closure action){
+  // All images are built from Dockerfiles in tools/testlab that pin their base images by digest, so a
+  // new upstream image cannot change the test lab unnoticed; Dependabot proposes the updates.
   def buildImage = docker.build('directory-studio-build', 'tools/testlab/build-image')
-  docker.image('coheigea/kerby').withRun('-h kerby.example.com -v $(pwd)/tools/testlab/kerby-data:/kerby-data') { kerby ->
-    docker.image('osixia/openldap:1.5.0').withRun('-h openldap.example.com -v $(pwd)/tools/testlab/ldap.keytab:/etc/krb5.keytab -v $(pwd)/tools/testlab/krb5.conf:/etc/krb5.conf -e LDAP_TLS_VERIFY_CLIENT=never') { openldap ->
-      // The 389ds image lacks the DIGEST-MD5 and GSSAPI SASL plugins, so they are installed at start.
-      // openSUSE rotated its signing key in 2026; import the current key first, otherwise zypper skips
-      // every repository and the SASL tests against 389ds fail. The plugins pull in current glibc and
-      // OpenSSL 3, whose files conflict with OpenSSL 1.1 in this older image, hence --replacefiles.
-      // 389ds stays on 2.2: 2.4 and later return noSuchObject instead of a referral for entries below
-      // a referral entry, which breaks the referral tests.
-      docker.image('389ds/dirsrv:2.2').withRun('-h fedora389ds.example.com -v $(pwd)/tools/testlab/ldap.keytab:/etc/krb5.keytab -v $(pwd)/tools/testlab/krb5.conf:/etc/krb5.conf -e DS_DM_PASSWORD=admin', 'bash -c "rpm --import https://download.opensuse.org/tumbleweed/repo/oss/repodata/repomd.xml.key; zypper --non-interactive install --no-recommends --replacefiles cyrus-sasl-crammd5 cyrus-sasl-digestmd5 cyrus-sasl-gssapi; set -m; /usr/lib/dirsrv/dscontainer -r & while ! /usr/lib/dirsrv/dscontainer -H; do sleep 5; done; sleep 5; /usr/sbin/dsconf localhost backend create --suffix dc=example,dc=org --be-name example; fg"') { fedora389ds ->
-        buildImage.inside("-v ${env.WORKSPACE}/tools/testlab/krb5.conf:/etc/krb5.conf --link=${kerby.id}:kerby.example.com --link=${openldap.id}:openldap.example.com -e OPENLDAP_HOST=openldap.example.com -e OPENLDAP_PORT=389 -e OPENLDAP_PORT_SSL=636 --link=${fedora389ds.id}:fedora389ds.example.com -e FEDORA_389DS_HOST=fedora389ds.example.com -e FEDORA_389DS_PORT=3389 -e FEDORA_389DS_PORT_SSL=3636") {
+  def kerbyImage = docker.build('directory-studio-kerby', 'tools/testlab/kerby')
+  def openldapImage = docker.build('directory-studio-openldap', 'tools/testlab/openldap')
+  def fedora389dsImage = docker.build('directory-studio-389ds', 'tools/testlab/389ds')
+  kerbyImage.withRun('-h kerby.example.com -v $(pwd)/tools/testlab/kerby-data:/kerby-data') { kerby ->
+    openldapImage.withRun('-h openldap.example.com -v $(pwd)/tools/testlab/ldap.keytab:/etc/krb5.keytab -v $(pwd)/tools/testlab/krb5.conf:/etc/krb5.conf') { openldap ->
+      fedora389dsImage.withRun('-h fedora389ds.example.com -v $(pwd)/tools/testlab/ldap.keytab:/etc/krb5.keytab -v $(pwd)/tools/testlab/krb5.conf:/etc/krb5.conf') { fedora389ds ->
+        buildImage.inside("-v ${env.WORKSPACE}/tools/testlab/krb5.conf:/etc/krb5.conf --link=${kerby.id}:kerby.example.com --link=${openldap.id}:openldap.example.com -e OPENLDAP_HOST=openldap.example.com -e OPENLDAP_PORT=3890 -e OPENLDAP_PORT_SSL=6360 --link=${fedora389ds.id}:fedora389ds.example.com -e FEDORA_389DS_HOST=fedora389ds.example.com -e FEDORA_389DS_PORT=3389 -e FEDORA_389DS_PORT_SSL=3636") {
           action()
         }
       }

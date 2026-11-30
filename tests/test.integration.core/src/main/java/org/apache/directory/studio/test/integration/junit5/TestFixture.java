@@ -123,6 +123,25 @@ public class TestFixture
 
     public static final String TEST_FIXTURE_LDIF = "TestFixture.ldif";
 
+    /**
+     * The Java DIGEST-MD5 client picks 3DES for auth-conf when the server allows it, and the Cyrus SASL 2.1.28
+     * DIGEST-MD5 plugin with OpenSSL 3 cannot init that cipher: in the 389ds test image (CentOS Stream 9; the openSUSE
+     * build failed with "failed to init cipher '3des'" as well) and in the OpenLDAP test image (Alpine). The Alpine
+     * plugin logs "couldn't init cipher" but still returns a successful bind; the connection breaks at the first
+     * wrapped message, and slapd may crash. Remove the exclusions when 3DES works again in the test images.
+     */
+    public static final String CYRUS_SASL_NO_3DES = "Cyrus SASL in the 389ds and OpenLDAP images cannot init 3DES";
+
+    /**
+     * Since the change for its issue 4308 (2022), 389ds does not return smart referrals for base searches and for
+     * add, modify and delete operations on or below a referral entry: an inverted check in back-ldbm/cache.c never
+     * sets SLAPI_ENTRY_FLAG_REFERRAL.
+     * Remove the exclusions when the 389ds test image contains the fix for
+     * https://github.com/389ds/389-ds-base/issues/8196.
+     */
+    public static final String FEDORA_389DS_NO_REFERRALS =
+        "389ds does not return referrals for updates, see 389ds issue 8196";
+
     public static final Dn CONTEXT_DN = dn( "dc=example,dc=org" );
 
     public static final Dn MISC_DN = dn( "ou=misc", CONTEXT_DN );
