@@ -22,9 +22,8 @@ FROM osixia/openldap:2.6.15@sha256:b804ae8b3f3e50be7315916e929ad7b21897a2f7eb3a4
 USER root
 
 # The image ships only the PLAIN and ANONYMOUS SASL mechanisms; the tests also use CRAM-MD5,
-# DIGEST-MD5 and GSSAPI. DIGEST-MD5 needs RC4 and DES from the OpenSSL 3 legacy provider, which
-# openssl-legacy.cnf enables; without it slapd fails to init the cipher and can crash. TLS needs a
-# certificate; a self-signed one is enough, the tests accept any certificate.
+# DIGEST-MD5 and GSSAPI. TLS needs a certificate; a self-signed one is enough, the tests accept any
+# certificate.
 RUN apk add --no-cache cyrus-sasl-crammd5 cyrus-sasl-digestmd5 cyrus-sasl-gssapiv2 openssl \
   && cd /container/services/openldap/assets/certs \
   && openssl req -x509 -newkey rsa:2048 -nodes -days 36500 -subj "/CN=openldap.example.com" \
@@ -32,8 +31,6 @@ RUN apk add --no-cache cyrus-sasl-crammd5 cyrus-sasl-digestmd5 cyrus-sasl-gssapi
   && cp tls.crt ca.crt \
   && chown ldap:ldap tls.key tls.crt ca.crt \
   && apk del openssl
-
-COPY openssl-legacy.cnf /etc/ssl/openssl-legacy.cnf
 
 USER ldap
 
@@ -46,5 +43,4 @@ ENV OPENLDAP_BOOTSTRAP_SUFFIX="dc=example,dc=org" \
     OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED="{SSHA}gHgwcR0E0tI+L222B+rCppGsgutb1eHP" \
     OPENLDAP_BOOTSTRAP_CONFIG_ROOT_PASSWORD_HASHED="{SSHA}NuZn6/k85HZIAudOtkrzs8OlVQwdVDb6" \
     OPENLDAP_BOOTSTRAP_TLS=true \
-    OPENLDAP_BOOTSTRAP_TLS_VERIFY_CLIENT=never \
-    OPENSSL_CONF=/etc/ssl/openssl-legacy.cnf
+    OPENLDAP_BOOTSTRAP_TLS_VERIFY_CLIENT=never

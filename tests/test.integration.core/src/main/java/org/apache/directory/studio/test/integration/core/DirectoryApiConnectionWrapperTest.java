@@ -427,7 +427,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-int and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthIntPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_INT );
@@ -438,7 +438,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthConfPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_CONF );
