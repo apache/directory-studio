@@ -22,6 +22,8 @@ package org.apache.directory.studio.test.integration.core;
 
 
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.CONTEXT_DN;
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.CYRUS_SASL_NO_3DES;
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.FEDORA_389DS_NO_REFERRALS;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC111_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.REFERRALS_DN;
@@ -414,7 +416,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH );
@@ -425,7 +427,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-int and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthIntPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_INT );
@@ -436,7 +438,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and no encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All, except = LdapServerType.Fedora389ds)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthConfPlain( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindPlain( ldapServer, SaslQoP.AUTH_CONF );
@@ -519,7 +521,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and ldaps:// encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthConfLdaps( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindLdaps( ldapServer, SaslQoP.AUTH_CONF );
@@ -579,7 +581,7 @@ public class DirectoryApiConnectionWrapperTest
      * Test binding to the server using SASL auth-conf and StartTLS encryption.
      */
     @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
+    @LdapServersSource(mode = Mode.All, except = { LdapServerType.Fedora389ds, LdapServerType.OpenLdap }, reason = CYRUS_SASL_NO_3DES)
     public void testSaslDigestMd5BindAuthConfStartTls( TestLdapServer ldapServer )
     {
         testSaslDigestMd5BindStartTls( ldapServer, SaslQoP.AUTH_CONF );
@@ -1246,7 +1248,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1265,7 +1267,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1284,7 +1286,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testAddFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn referralDn = dn( "uid=user.X", REFERRAL_LOOP_1_DN );
@@ -1331,7 +1333,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1358,7 +1360,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1385,7 +1387,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testModifyFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1436,7 +1438,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_DirectReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1458,7 +1460,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_IntermediateReferral( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );
@@ -1480,7 +1482,7 @@ public class DirectoryApiConnectionWrapperTest
 
 
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testDeleteFollowsReferral_ReferralLoop( TestLdapServer ldapServer ) throws Exception
     {
         Dn targetDn = dn( "uid=user.X", USERS_DN );

@@ -44,7 +44,9 @@ olcAuthzRegexp: uid=([^,]*),cn=cram-md5,cn=auth uid=$1,ou=users,dc=example,dc=or
 replace: olcSaslSecProps
 olcSaslSecProps: noplain,noanonymous,minssf=0
 -
+# OpenSSL cipher list syntax (the osixia/openldap 2.x image is built with OpenSSL, not GnuTLS):
+# strong ciphers without RSA key exchange, DSS or Camellia. The image allows TLS 1.3 only.
 replace: olcTLSCipherSuite
-olcTLSCipherSuite: SECURE256:+SECURE128:-VERS-TLS-ALL:+VERS-TLS1.3:+VERS-TLS1.2:-RSA:-DHE-DSS:-CAMELLIA-128-CBC:-CAMELLIA-256-CBC
+olcTLSCipherSuite: HIGH:!aNULL:!kRSA:!DSS:!CAMELLIA
 -
 

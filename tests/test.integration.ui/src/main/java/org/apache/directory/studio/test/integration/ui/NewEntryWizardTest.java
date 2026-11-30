@@ -21,6 +21,7 @@
 package org.apache.directory.studio.test.integration.ui;
 
 
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.FEDORA_389DS_NO_REFERRALS;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.REFERRAL_TO_MISC_DN;
 import static org.apache.directory.studio.test.integration.junit5.TestFixture.TARGET_DN;
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.directory.studio.connection.core.Connection;
 import org.apache.directory.studio.connection.core.Connection.AliasDereferencingMethod;
 import org.apache.directory.studio.connection.core.Connection.ReferralHandlingMethod;
@@ -46,6 +48,7 @@ import org.apache.directory.studio.test.integration.ui.bots.HexEditorDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewAttributeWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewEntryWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.ReferralDialogBot;
+import org.apache.directory.studio.test.integration.ui.bots.SelectDnDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.SubtreeSpecificationEditorDialogBot;
 import org.apache.directory.studio.test.integration.ui.utils.ResourceUtils;
 import org.eclipse.swtbot.swt.finder.exceptions.WidgetNotFoundException;
@@ -267,7 +270,9 @@ public class NewEntryWizardTest extends AbstractTestBase
 
         DnEditorDialogBot dnEditorBot = new DnEditorDialogBot();
         dnEditorBot.setWaitAfterClickOkButton( false );
-        dnEditorBot.setDnText( USER1_DN.getName() );
+        SelectDnDialogBot selectDnBot = dnEditorBot.clickAddButtonExpectingSelectDnDialog();
+        selectDnBot.selectEntry( ArrayUtils.remove( path( USER1_DN ), 0 ) );
+        selectDnBot.clickOkButton();
         dnEditorBot.clickOkButton();
         wizardBot.clickFinishButton();
 
@@ -363,7 +368,7 @@ public class NewEntryWizardTest extends AbstractTestBase
      * No error should occur and the wizard is not closed.
      */
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testCreateEntryBelowReferralObjectCancel( TestLdapServer server ) throws Exception
     {
         // set ManageDsaIT control
@@ -412,7 +417,7 @@ public class NewEntryWizardTest extends AbstractTestBase
      * The entry is created under the target entry.
      */
     @ParameterizedTest
-    @LdapServersSource
+    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = FEDORA_389DS_NO_REFERRALS)
     public void testCreateEntryBelowReferralObjectFollow( TestLdapServer server ) throws Exception
     {
         // set ManageDsaIT control

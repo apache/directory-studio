@@ -123,6 +123,26 @@ public class TestFixture
 
     public static final String TEST_FIXTURE_LDIF = "TestFixture.ldif";
 
+    /**
+     * DIGEST-MD5 with a security layer (auth-conf) is not tested against OpenLDAP and 389ds. The Java DIGEST-MD5 client
+     * picks 3DES when the server allows it, and the Cyrus SASL 2.1.28 DIGEST-MD5 plugin with OpenSSL 3 cannot init
+     * that cipher in the 389ds (CentOS Stream 9) and OpenLDAP (Alpine) test images; the Alpine plugin even returns a
+     * successful bind, the connection then breaks and slapd may crash. The other DIGEST-MD5 ciphers, RC4 and DES, are
+     * only in the OpenSSL 3 legacy provider, which the test images do not enable. All of these ciphers are broken or
+     * disallowed, and DIGEST-MD5 itself is historic (RFC 6331).
+     */
+    public static final String CYRUS_SASL_NO_3DES = "DIGEST-MD5 security layers need 3DES, RC4 or DES, which the 389ds and OpenLDAP images do not support";
+
+    /**
+     * Since the change for its issue 4308 (2022), 389ds does not return smart referrals for base searches and for
+     * add, modify and delete operations on or below a referral entry: an inverted check in back-ldbm/cache.c never
+     * sets SLAPI_ENTRY_FLAG_REFERRAL.
+     * Remove the exclusions when the 389ds test image contains the fix for
+     * https://github.com/389ds/389-ds-base/issues/8196.
+     */
+    public static final String FEDORA_389DS_NO_REFERRALS =
+        "389ds does not return referrals for updates, see 389ds issue 8196";
+
     public static final Dn CONTEXT_DN = dn( "dc=example,dc=org" );
 
     public static final Dn MISC_DN = dn( "ou=misc", CONTEXT_DN );

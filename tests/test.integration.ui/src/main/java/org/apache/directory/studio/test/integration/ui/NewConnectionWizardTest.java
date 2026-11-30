@@ -21,6 +21,7 @@
 package org.apache.directory.studio.test.integration.ui;
 
 
+import static org.apache.directory.studio.test.integration.junit5.TestFixture.CYRUS_SASL_NO_3DES;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -58,6 +59,7 @@ import org.apache.directory.studio.test.integration.ui.bots.ErrorDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewConnectionWizardBot;
 import org.apache.mina.util.AvailablePortFinder;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -515,6 +517,8 @@ public class NewConnectionWizardTest extends AbstractTestBase
 
 
     @ParameterizedTest
+    // OpenLDAP and 389ds do not support the DIGEST-MD5 security layer ciphers, so no server is left
+    @Disabled("Bug in SASL filter in ApacheDS 2.0.0.M26. " + CYRUS_SASL_NO_3DES)
     @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26.")
     public void testCreateConnectionNoEncryptionSaslDigestMd5AuthConfOK( TestLdapServer server )
     {
@@ -598,11 +602,12 @@ public class NewConnectionWizardTest extends AbstractTestBase
     {
         TestFixture.skipIfKdcServerIsNotAvailable();
 
-        // Configure OpenLDAP with ssf=128 (128 allows RC4, Blowfish and other modern strong ciphers)
+        // Configure OpenLDAP to require a confidentiality layer. The Cyrus SASL GSSAPI plugin of the OpenLDAP test
+        // image is built with Heimdal and reports ssf=56 for any Kerberos encryption type, so require 56, not 128.
         if ( server instanceof OpenLdapServer )
         {
             OpenLdapServer openLdapServer = ( OpenLdapServer ) server;
-            openLdapServer.setSecurityProps( 128, 0 );
+            openLdapServer.setSecurityProps( 56, 0 );
         }
 
         // obtain native TGT
@@ -657,11 +662,12 @@ public class NewConnectionWizardTest extends AbstractTestBase
     {
         TestFixture.skipIfKdcServerIsNotAvailable();
 
-        // Configure OpenLDAP with ssf=128 (128 allows RC4, Blowfish and other modern strong ciphers)
+        // Configure OpenLDAP to require a confidentiality layer. The Cyrus SASL GSSAPI plugin of the OpenLDAP test
+        // image is built with Heimdal and reports ssf=56 for any Kerberos encryption type, so require 56, not 128.
         if ( server instanceof OpenLdapServer )
         {
             OpenLdapServer openLdapServer = ( OpenLdapServer ) server;
-            openLdapServer.setSecurityProps( 128, 0 );
+            openLdapServer.setSecurityProps( 56, 0 );
         }
 
         setConnectionParameters( server, EncryptionMethod.NONE );
@@ -763,6 +769,8 @@ public class NewConnectionWizardTest extends AbstractTestBase
 
 
     @ParameterizedTest
+    // OpenLDAP and 389ds do not support the DIGEST-MD5 security layer ciphers, so no server is left
+    @Disabled("Bug in SASL filter in ApacheDS 2.0.0.M26. " + CYRUS_SASL_NO_3DES)
     @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26.")
     public void testCreateConnectionLdapsEncryptionSaslDigestMd5AuthConfOk( TestLdapServer server )
     {

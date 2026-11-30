@@ -23,3 +23,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  # The Jenkins build image and the test lab servers are pinned by version and digest.
+  - package-ecosystem: docker
+    directories:
+      - /tools/testlab/*
+    schedule:
+      interval: weekly
+    ignore:
+      # The build stays on the Java 21 LTS line; moving to a newer Java is a deliberate change.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
