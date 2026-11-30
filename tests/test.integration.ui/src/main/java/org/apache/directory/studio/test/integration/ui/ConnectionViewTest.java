@@ -22,11 +22,16 @@ package org.apache.directory.studio.test.integration.ui;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URL;
 
+import org.apache.directory.studio.connection.core.Connection;
+import org.apache.directory.studio.connection.core.ConnectionParameter.AuthenticationMethod;
 import org.apache.directory.studio.test.integration.junit5.LdapServersSource;
 import org.apache.directory.studio.test.integration.junit5.TestLdapServer;
+import org.apache.directory.studio.test.integration.ui.bots.ConnectionPropertiesDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.ExportConnectionsWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.ImportConnectionsWizardBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewConnectionFolderDialogBot;
@@ -60,6 +65,33 @@ public class ConnectionViewTest extends AbstractTestBase
 
         // ensure connection is no longer visible in Connections view
         assertEquals( 0, connectionsViewBot.getCount() );
+    }
+
+
+    /**
+     * A stored connection may use DIGEST-MD5, which is no longer supported: its properties show no authentication
+     * method and can only be applied after another method is chosen.
+     */
+    @ParameterizedTest
+    @LdapServersSource
+    @SuppressWarnings("deprecation")
+    public void testConnectionWithDigestMd5RequiresAnotherAuthenticationMethod( TestLdapServer server ) throws Exception
+    {
+        Connection connection = connectionsViewBot.createTestConnection( server );
+        connection.getConnectionParameter().setAuthMethod( AuthenticationMethod.SASL_DIGEST_MD5 );
+
+        connectionsViewBot.select( connection.getName() );
+        ConnectionPropertiesDialogBot dialogBot = connectionsViewBot
+            .openSelectedConnectionPropertiesDialog( connection.getName() );
+        dialogBot.selectAuthenticationTab();
+        assertEquals( "", dialogBot.getAuthenticationMethod() );
+        assertFalse( dialogBot.isApplyAndCloseButtonEnabled() );
+
+        dialogBot.selectSimpleAuthentication();
+        assertTrue( dialogBot.isApplyAndCloseButtonEnabled() );
+        dialogBot.clickApplyAndCloseButton();
+
+        assertEquals( AuthenticationMethod.SIMPLE, connection.getAuthMethod() );
     }
 
 

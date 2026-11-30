@@ -74,7 +74,6 @@ import org.apache.directory.api.ldap.model.url.LdapUrl;
 import org.apache.directory.ldap.client.api.LdapConnectionConfig;
 import org.apache.directory.ldap.client.api.LdapNetworkConnection;
 import org.apache.directory.ldap.client.api.SaslCramMd5Request;
-import org.apache.directory.ldap.client.api.SaslDigestMd5Request;
 import org.apache.directory.ldap.client.api.SaslGssApiRequest;
 import org.apache.directory.ldap.client.api.exception.InvalidConnectionException;
 import org.apache.directory.studio.common.core.jobs.StudioProgressMonitor;
@@ -359,6 +358,12 @@ public class DirectoryApiConnectionWrapper implements ConnectionWrapper
                             BindRequest bindRequest = new BindRequestImpl();
                             bindResponse = ldapConnection.bind( bindRequest );
                         }
+                        else if ( connection.getConnectionParameter()
+                            .getAuthMethod() == ConnectionParameter.AuthenticationMethod.SASL_DIGEST_MD5 )
+                        {
+                            // Stored connections may still use DIGEST-MD5, which is no longer supported
+                            throw new Exception( Messages.model__digest_md5_not_supported );
+                        }
                         else
                         {
                             // Setup credentials
@@ -408,22 +413,6 @@ public class DirectoryApiConnectionWrapper implements ConnectionWrapper
                                         .isSaslMutualAuthentication() );
 
                                     bindResponse = ldapConnection.bind( cramMd5Request );
-                                    break;
-
-                                case SASL_DIGEST_MD5:
-                                    // DIGEST-MD5 Authentication
-                                    SaslDigestMd5Request digestMd5Request = new SaslDigestMd5Request();
-                                    digestMd5Request.setUsername( bindPrincipal );
-                                    digestMd5Request.setCredentials( bindPassword );
-                                    digestMd5Request.setRealmName( connection.getConnectionParameter().getSaslRealm() );
-                                    digestMd5Request.setQualityOfProtection( connection.getConnectionParameter()
-                                        .getSaslQop() );
-                                    digestMd5Request.setSecurityStrength( connection.getConnectionParameter()
-                                        .getSaslSecurityStrength() );
-                                    digestMd5Request.setMutualAuthentication( connection.getConnectionParameter()
-                                        .isSaslMutualAuthentication() );
-
-                                    bindResponse = ldapConnection.bind( digestMd5Request );
                                     break;
 
                                 case SASL_GSSAPI:

@@ -16,7 +16,7 @@
 # under the License.
 
 # 389 Directory Server for the integration tests. The CentOS Stream 9 based image ships the
-# CRAM-MD5, DIGEST-MD5 and GSSAPI SASL plugins, so nothing is installed at start. The image is
+# CRAM-MD5 and GSSAPI SASL plugins, so nothing is installed at start. The image is
 # only published under the c9s and latest tags, so it is pinned by digest; Dependabot proposes a
 # new digest when the tag changes.
 FROM quay.io/389ds/dirsrv:c9s@sha256:40b6cd8370de9ed2856262c5f8a675aeb84c17cf9f7f6957fe7cc8d88988004a

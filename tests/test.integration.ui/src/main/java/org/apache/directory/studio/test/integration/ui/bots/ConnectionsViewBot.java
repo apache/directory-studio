@@ -113,6 +113,15 @@ public class ConnectionsViewBot
     }
 
 
+    public ConnectionPropertiesDialogBot openSelectedConnectionPropertiesDialog( String connectionName )
+    {
+        getConnectionsTree().contextMenu( "Properties" ).click();
+        ConnectionPropertiesDialogBot dialogBot = new ConnectionPropertiesDialogBot( connectionName );
+        dialogBot.activate();
+        return dialogBot;
+    }
+
+
     public DeleteDialogBot openDeleteConnectionDialog()
     {
         getConnectionsTree().contextMenu( "Delete Connection" ).click();

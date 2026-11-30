@@ -73,7 +73,7 @@ public abstract class DialogBot
     }
 
 
-    private boolean isButtonEnabled( String buttonTitle )
+    protected boolean isButtonEnabled( String buttonTitle )
     {
         activate();
         final SWTBotButton button = bot.button( buttonTitle );

@@ -21,8 +21,8 @@
 package org.apache.directory.studio.test.integration.ui;
 
 
-import static org.apache.directory.studio.test.integration.junit5.TestFixture.CYRUS_SASL_NO_3DES;
 import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,7 +59,6 @@ import org.apache.directory.studio.test.integration.ui.bots.ErrorDialogBot;
 import org.apache.directory.studio.test.integration.ui.bots.NewConnectionWizardBot;
 import org.apache.mina.util.AvailablePortFinder;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -182,7 +181,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
         assertTrue( wizardBot.isSimpleAuthenticationSelected() );
         assertTrue( wizardBot.isUserEnabled() );
         assertTrue( wizardBot.isPasswordEnabled() );
-        assertFalse( wizardBot.isRealmEnabled() );
         assertTrue( wizardBot.isSavePasswordSelected() );
         // ensure "<Back" is enabled, "Next >" and "Finish" is disabled
         assertTrue( wizardBot.isBackButtonEnabled() );
@@ -252,26 +250,18 @@ public class NewConnectionWizardTest extends AbstractTestBase
         assertTrue( wizardBot.isNoAuthenticationSelected() );
         assertFalse( wizardBot.isUserEnabled() );
         assertFalse( wizardBot.isPasswordEnabled() );
-        assertFalse( wizardBot.isRealmEnabled() );
         assertFalse( wizardBot.isSavePasswordEnabled() );
 
-        // select DIGEST-MD5
-        wizardBot.selectDigestMD5Authentication();
-        // ensure authentication parameter input fields are enabled, including SASL Realm field
-        assertTrue( wizardBot.isDigestMD5AuthenticationSelected() );
-        assertTrue( wizardBot.isUserEnabled() );
-        assertTrue( wizardBot.isPasswordEnabled() );
-        assertTrue( wizardBot.isSavePasswordEnabled() );
-        assertTrue( wizardBot.isRealmEnabled() );
+        // DIGEST-MD5 is no longer offered
+        assertThat( wizardBot.getAuthenticationMethods(), not( hasItem( containsString( "DIGEST-MD5" ) ) ) );
 
         // select CRAM-MD5
         wizardBot.selectCramMD5Authentication();
-        // ensure authentication parameter input fields are enabled, excluding SASL Realm field
+        // ensure authentication parameter input fields are enabled
         assertTrue( wizardBot.isCramMD5AuthenticationSelected() );
         assertTrue( wizardBot.isUserEnabled() );
         assertTrue( wizardBot.isPasswordEnabled() );
         assertTrue( wizardBot.isSavePasswordEnabled() );
-        assertFalse( wizardBot.isRealmEnabled() );
 
         // select GSSAPI (Kerberos)
         wizardBot.selectGssApiAuthentication();
@@ -280,7 +270,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
         assertFalse( wizardBot.isUserEnabled() );
         assertFalse( wizardBot.isPasswordEnabled() );
         assertFalse( wizardBot.isSavePasswordEnabled() );
-        assertFalse( wizardBot.isRealmEnabled() );
         // by default "Use native TGT" is selected
         assertTrue( wizardBot.isUseNativeTgtSelected() );
         assertFalse( wizardBot.isObtainTgtFromKdcSelected() );
@@ -298,7 +287,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
         assertTrue( wizardBot.isUserEnabled() );
         assertTrue( wizardBot.isPasswordEnabled() );
         assertTrue( wizardBot.isSavePasswordEnabled() );
-        assertFalse( wizardBot.isRealmEnabled() );
         assertFalse( wizardBot.isUseNativeTgtSelected() );
 
         // select GSSAPI (Kerberos) and "Use configuration file"
@@ -462,108 +450,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
 
         finishAndAssertConnection( server, EncryptionMethod.NONE, AuthenticationMethod.SASL_CRAM_MD5,
             "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource
-    public void testCreateConnectionNoEncryptionSaslDigestMd5AuthOK( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.NONE );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertNull( result, "Expected OK" );
-
-        finishAndAssertConnection( server, EncryptionMethod.NONE, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26")
-    public void testCreateConnectionNoEncryptionSaslDigestMd5AuthIntOK( TestLdapServer server )
-    {
-        // Configure OpenLDAP with ssf=1 (1 implies integrity protection only)
-        if ( server instanceof OpenLdapServer )
-        {
-            OpenLdapServer openLdapServer = ( OpenLdapServer ) server;
-            openLdapServer.setSecurityProps( 1, 0 );
-        }
-
-        setConnectionParameters( server, EncryptionMethod.NONE );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        if ( server.getType() == LdapServerType.ApacheDS )
-        {
-            wizardBot.typeRealm( "EXAMPLE.ORG" );
-        }
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH_INT );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertNull( result, "Expected OK" );
-
-        finishAndAssertConnection( server, EncryptionMethod.NONE, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    // OpenLDAP and 389ds do not support the DIGEST-MD5 security layer ciphers, so no server is left
-    @Disabled("Bug in SASL filter in ApacheDS 2.0.0.M26. " + CYRUS_SASL_NO_3DES)
-    @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26.")
-    public void testCreateConnectionNoEncryptionSaslDigestMd5AuthConfOK( TestLdapServer server )
-    {
-        // Configure OpenLDAP with ssf=128 (128 allows RC4, Blowfish and other modern strong ciphers)
-        if ( server instanceof OpenLdapServer )
-        {
-            OpenLdapServer openLdapServer = ( OpenLdapServer ) server;
-            openLdapServer.setSecurityProps( 128, 0 );
-        }
-
-        setConnectionParameters( server, EncryptionMethod.NONE );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        if ( server.getType() == LdapServerType.ApacheDS )
-        {
-            wizardBot.typeRealm( "EXAMPLE.ORG" );
-        }
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH_CONF );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertNull( result, "Expected OK" );
-
-        finishAndAssertConnection( server, EncryptionMethod.NONE, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(except = LdapServerType.Fedora389ds, reason = "Only secure binds configured for 389ds")
-    public void testCreateConnectionNoEncryptionSaslDigestMd5ConfidentialityRequired( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.NONE );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        server.setConfidentialityRequired( true );
-
-        finishAndAssertConnectionError( "[LDAP result code 13 - confidentialityRequired]" );
     }
 
 
@@ -732,106 +618,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
 
     @ParameterizedTest
     @LdapServersSource
-    public void testCreateConnectionLdapsEncryptionSaslDigestMd5AuthOk( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.LDAPS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        finishAndAssertConnection( server, EncryptionMethod.LDAPS, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26.")
-    public void testCreateConnectionLdapsEncryptionSaslDigestMd5AuthIntOk( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.LDAPS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        if ( server.getType() == LdapServerType.ApacheDS )
-        {
-            wizardBot.typeRealm( "EXAMPLE.ORG" );
-        }
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH_INT );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        finishAndAssertConnection( server, EncryptionMethod.LDAPS, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    // OpenLDAP and 389ds do not support the DIGEST-MD5 security layer ciphers, so no server is left
-    @Disabled("Bug in SASL filter in ApacheDS 2.0.0.M26. " + CYRUS_SASL_NO_3DES)
-    @LdapServersSource(except = LdapServerType.ApacheDS, reason = "Bug in SASL filter in ApacheDS 2.0.0.M26.")
-    public void testCreateConnectionLdapsEncryptionSaslDigestMd5AuthConfOk( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.LDAPS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        if ( server.getType() == LdapServerType.ApacheDS )
-        {
-            wizardBot.typeRealm( "EXAMPLE.ORG" );
-        }
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH_CONF );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        finishAndAssertConnection( server, EncryptionMethod.LDAPS, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testCreateConnectionLdapsEncryptionSaslDigestMd5InvalidCredentials( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.LDAPS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "invalid" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertThat( result, containsString( "[LDAP result code 49 - invalidCredentials]" ) );
-
-        finishAndAssertConnectionError( "[LDAP result code 49 - invalidCredentials]" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testCreateConnectionLdapsEncryptionSaslDigestMd5InvalidRealm( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.LDAPS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        wizardBot.typeRealm( "APACHE.ORG" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertThat( result, containsString( "[LDAP result code" ) );
-
-        finishAndAssertConnectionError( "[LDAP result code" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource
     public void testCreateConnectionStartTlsEncryptionNoAuthOK( TestLdapServer server )
     {
         setConnectionParameters( server, EncryptionMethod.START_TLS );
@@ -865,42 +651,6 @@ public class NewConnectionWizardTest extends AbstractTestBase
         wizardBot.selectSimpleAuthentication();
         wizardBot.typeUser( "cn=invalid" );
         wizardBot.typePassword( "invalid" );
-
-        String result = wizardBot.clickCheckAuthenticationButton();
-        assertThat( result, containsString( "[LDAP result code 49 - invalidCredentials]" ) );
-
-        finishAndAssertConnectionError( "[LDAP result code 49 - invalidCredentials]" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource
-    public void testCreateConnectionStartTlsEncryptionSaslDigestMd5OK( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.START_TLS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "password" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
-
-        finishAndAssertConnection( server, EncryptionMethod.START_TLS, AuthenticationMethod.SASL_DIGEST_MD5,
-            "user.1", "password" );
-    }
-
-
-    @ParameterizedTest
-    @LdapServersSource(mode = Mode.All)
-    public void testCreateConnectionStartTlsEncryptionSaslDigestMd5InvalidCredentials( TestLdapServer server )
-    {
-        setConnectionParameters( server, EncryptionMethod.START_TLS );
-
-        wizardBot.selectDigestMD5Authentication();
-        wizardBot.typeUser( "user.1" );
-        wizardBot.typePassword( "invalid" );
-        wizardBot.selectQualityOfProtection( SaslQoP.AUTH );
-        wizardBot.selectProtectionStrength( SaslSecurityStrength.HIGH );
 
         String result = wizardBot.clickCheckAuthenticationButton();
         assertThat( result, containsString( "[LDAP result code 49 - invalidCredentials]" ) );

@@ -17,7 +17,7 @@ Note that this is a hack rather than a proper solution.
 Each server is built from a Dockerfile in this directory, which pins its base image by version and digest:
 
 - `kerby`: Docker image `coheigea/kerby`, source at https://github.com/coheigea/testcases/tree/master/apache/docker/kerby.
-- `openldap`: `osixia/openldap` 2.x, plus the CRAM-MD5, DIGEST-MD5 and GSSAPI SASL plugins, a self-signed certificate and the test credentials.
+- `openldap`: `osixia/openldap` 2.x, plus the CRAM-MD5 and GSSAPI SASL plugins, a self-signed certificate and the test credentials.
 - `389ds`: `quay.io/389ds/dirsrv:c9s`, which starts the server and creates the `dc=example,dc=org` backend.
 - `build-image`: the image the Jenkins pipeline builds and tests in.
 

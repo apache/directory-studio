@@ -21,6 +21,8 @@
 package org.apache.directory.studio.connection.ui.widgets;
 
 
+import java.util.Arrays;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.directory.api.ldap.model.constants.SaslQoP;
 import org.apache.directory.api.ldap.model.constants.SaslSecurityStrength;
@@ -84,7 +86,7 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
     /** The URL simple constant */
     private static final String X_AUTH_METHOD_SIMPLE = "Simple"; //$NON-NLS-1$
 
-    /** The URL DIGEST-MD5 constant */
+    /** The URL DIGEST-MD5 constant, DIGEST-MD5 is no longer supported but may be in existing URLs */
     private static final String X_AUTH_METHOD_DIGEST_MD5 = "DIGEST-MD5"; //$NON-NLS-1$
 
     /** The URL CRAM-MD5 constant */
@@ -148,9 +150,23 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
     /** The button to check the authentication parameters */
     private Button checkPrincipalPasswordAuthButton;
 
+    /** The authentication methods in the order of the authentication method combo */
+    private static final AuthenticationMethod[] AUTHENTICATION_METHODS =
+        {
+            AuthenticationMethod.NONE,
+            AuthenticationMethod.SIMPLE,
+            AuthenticationMethod.SASL_CRAM_MD5,
+            AuthenticationMethod.SASL_GSSAPI
+        };
+
+    /**
+     * The no longer supported authentication method of the loaded connection, kept until another method is chosen,
+     * or null.
+     */
+    private AuthenticationMethod unsupportedAuthenticationMethod;
+
     // SASL stuff
     private Composite saslComposite;
-    private Combo saslRealmText;
     private Combo saslQopCombo;
     private Combo saslSecurityStrengthCombo;
     private Button saslMutualAuthenticationButton;
@@ -174,23 +190,16 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
      */
     private ConnectionParameter.AuthenticationMethod getAuthenticationMethod()
     {
-        switch ( authenticationMethodCombo.getSelectionIndex() )
+        int index = authenticationMethodCombo.getSelectionIndex();
+
+        if ( index < 0 )
         {
-            case 1:
-                return ConnectionParameter.AuthenticationMethod.SIMPLE;
-
-            case 2:
-                return ConnectionParameter.AuthenticationMethod.SASL_DIGEST_MD5;
-
-            case 3:
-                return ConnectionParameter.AuthenticationMethod.SASL_CRAM_MD5;
-
-            case 4:
-                return ConnectionParameter.AuthenticationMethod.SASL_GSSAPI;
-
-            default:
-                return ConnectionParameter.AuthenticationMethod.NONE;
+            // Nothing selected: the loaded connection uses a method that is no longer supported
+            return unsupportedAuthenticationMethod != null ? unsupportedAuthenticationMethod
+                : ConnectionParameter.AuthenticationMethod.NONE;
         }
+
+        return AUTHENTICATION_METHODS[index];
     }
 
 
@@ -213,12 +222,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
     private String getBindPassword()
     {
         return isSaveBindPassword() ? bindPasswordText.getText() : null;
-    }
-
-
-    private String getSaslRealm()
-    {
-        return Strings.isEmpty( saslRealmText.getText() ) ? null : saslRealmText.getText();
     }
 
 
@@ -341,7 +344,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
             {
                 Messages.getString( "AuthenticationParameterPage.AnonymousAuthentication" ), //$NON-NLS-1$
                 Messages.getString( "AuthenticationParameterPage.SimpleAuthentication" ), //$NON-NLS-1$
-                Messages.getString( "AuthenticationParameterPage.DigestMD5" ), //$NON-NLS-1$
                 Messages.getString( "AuthenticationParameterPage.CramMD5" ), //$NON-NLS-1$
                 Messages.getString( "AuthenticationParameterPage.GSSAPI" ) //$NON-NLS-1$
             };
@@ -425,11 +427,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
 
     private void createSaslControls()
     {
-        BaseWidgetUtils.createLabel( saslComposite, Messages.getString( "AuthenticationParameterPage.SaslRealm" ), 1 ); //$NON-NLS-1$
-        String[] saslHistory = HistoryUtils.load( ConnectionUIPlugin.getDefault().getDialogSettings(),
-            ConnectionUIConstants.DIALOGSETTING_KEY_REALM_HISTORY );
-        saslRealmText = BaseWidgetUtils.createCombo( saslComposite, saslHistory, -1, 1 );
-
         BaseWidgetUtils.createLabel( saslComposite, Messages.getString( "AuthenticationParameterPage.SaslQop" ), 1 ); //$NON-NLS-1$
 
         String[] qops = new String[]
@@ -511,7 +508,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
             {
                 c.setEnabled( isSaslEnabled() );
             }
-            saslRealmText.setEnabled( isSaslRealmTextEnabled() );
         }
 
         // TODO: get setting from global preferences.
@@ -564,9 +560,9 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
             }
         }
 
-        if ( isSaslRealmTextEnabled() && Strings.isEmpty( saslRealmText.getText() ) ) //$NON-NLS-1$
+        if ( unsupportedAuthenticationMethod != null && authenticationMethodCombo.getSelectionIndex() < 0 )
         {
-            infoMessage = Messages.getString( "AuthenticationParameterPage.PleaseEnterSaslRealm" ); //$NON-NLS-1$
+            errorMessage = Messages.getString( "AuthenticationParameterPage.DigestMD5NotSupported" ); //$NON-NLS-1$
         }
 
         if ( isGssapiEnabled() && krb5ConfigFileButton.getSelection()
@@ -603,7 +599,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
     private boolean isPrincipalPasswordEnabled()
     {
         return ( getAuthenticationMethod() == AuthenticationMethod.SIMPLE )
-            || ( getAuthenticationMethod() == AuthenticationMethod.SASL_DIGEST_MD5 )
             || ( getAuthenticationMethod() == AuthenticationMethod.SASL_CRAM_MD5 )
             || ( getAuthenticationMethod() == AuthenticationMethod.SASL_GSSAPI
                 && krb5CredentialConfigurationObtainTgtButton
@@ -611,18 +606,11 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
     }
 
 
-    private boolean isSaslRealmTextEnabled()
-    {
-        return getAuthenticationMethod() == AuthenticationMethod.SASL_DIGEST_MD5;
-    }
-
-
     private boolean isSaslEnabled()
     {
         AuthenticationMethod authenticationMethod = getAuthenticationMethod();
 
-        return ( authenticationMethod == AuthenticationMethod.SASL_DIGEST_MD5 )
-            || ( authenticationMethod == AuthenticationMethod.SASL_CRAM_MD5 )
+        return ( authenticationMethod == AuthenticationMethod.SASL_CRAM_MD5 )
             || ( authenticationMethod == AuthenticationMethod.SASL_GSSAPI );
     }
 
@@ -642,8 +630,20 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
         connectionParameter = parameter;
         AuthenticationMethod authenticationMethod = parameter.getAuthMethod();
 
-        int index = authenticationMethod.getValue();
-        authenticationMethodCombo.select( index );
+        int index = Arrays.asList( AUTHENTICATION_METHODS ).indexOf( authenticationMethod );
+
+        if ( index < 0 )
+        {
+            // DIGEST-MD5 is no longer supported: select nothing, validate() asks for another method
+            unsupportedAuthenticationMethod = authenticationMethod;
+            authenticationMethodCombo.deselectAll();
+        }
+        else
+        {
+            unsupportedAuthenticationMethod = null;
+            authenticationMethodCombo.select( index );
+        }
+
         bindPrincipalCombo.setText( CommonUIUtils.getTextValue( parameter.getBindPrincipal() ) );
 
         String bindPassword = null;
@@ -670,9 +670,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
 
         // The Save Bind Password Button
         saveBindPasswordButton.setSelection( bindPassword != null );
-
-        // The SASL realm
-        saslRealmText.setText( CommonUIUtils.getTextValue( parameter.getSaslRealm() ) );
 
         // The SASL QOP combo
         int qopIndex;
@@ -795,7 +792,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
             }
         } );
 
-        saslRealmText.addModifyListener( event -> connectionPageModified() );
 
         saslQopCombo.addSelectionListener( new SelectionAdapter()
         {
@@ -931,7 +927,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
             parameter.setBindPassword( getBindPassword() );
         }
 
-        parameter.setSaslRealm( getSaslRealm() );
         parameter.setSaslQop( getSaslQop() );
         parameter.setSaslSecurityStrength( getSaslSecurityStrength() );
         parameter.setSaslMutualAuthentication( saslMutualAuthenticationButton.getSelection() );
@@ -954,12 +949,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
 
         HistoryUtils.save( dialogSettings, ConnectionUIConstants.DIALOGSETTING_KEY_PRINCIPAL_HISTORY,
             bindPrincipalCombo.getText() );
-
-        if ( getAuthenticationMethod().equals( AuthenticationMethod.SASL_DIGEST_MD5 ) )
-        {
-            HistoryUtils.save( dialogSettings, ConnectionUIConstants.DIALOGSETTING_KEY_REALM_HISTORY,
-                saslRealmText.getText() );
-        }
     }
 
 
@@ -989,7 +978,6 @@ public class AuthenticationParameterPage extends AbstractConnectionParameterPage
         return connectionParameter == null || connectionParameter.getAuthMethod() != getAuthenticationMethod()
             || !StringUtils.equals( connectionParameter.getBindPrincipal(), getBindPrincipal() )
             || !StringUtils.equals( connectionParameter.getBindPassword(), getBindPassword() )
-            || !StringUtils.equals( connectionParameter.getSaslRealm(), getSaslRealm() )
             || connectionParameter.getSaslQop() != getSaslQop()
             || connectionParameter.getSaslSecurityStrength() != getSaslSecurityStrength()
             || connectionParameter.isSaslMutualAuthentication() != saslMutualAuthenticationButton.getSelection()

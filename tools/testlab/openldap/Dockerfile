@@ -21,10 +21,9 @@ FROM osixia/openldap:2.6.15@sha256:b804ae8b3f3e50be7315916e929ad7b21897a2f7eb3a4
 
 USER root
 
-# The image ships only the PLAIN and ANONYMOUS SASL mechanisms; the tests also use CRAM-MD5,
-# DIGEST-MD5 and GSSAPI. TLS needs a certificate; a self-signed one is enough, the tests accept any
-# certificate.
-RUN apk add --no-cache cyrus-sasl-crammd5 cyrus-sasl-digestmd5 cyrus-sasl-gssapiv2 openssl \
+# The image ships only the PLAIN and ANONYMOUS SASL mechanisms; the tests also use CRAM-MD5 and
+# GSSAPI. TLS needs a certificate; a self-signed one is enough, the tests accept any certificate.
+RUN apk add --no-cache cyrus-sasl-crammd5 cyrus-sasl-gssapiv2 openssl \
   && cd /container/services/openldap/assets/certs \
   && openssl req -x509 -newkey rsa:2048 -nodes -days 36500 -subj "/CN=openldap.example.com" \
        -addext "subjectAltName=DNS:openldap.example.com" -keyout tls.key -out tls.crt \
