@@ -1703,6 +1703,28 @@ public class DirectoryApiConnectionWrapperTest
     }
 
 
+    /**
+     * Tests that unbind() closes an established connection and is harmless when called again.
+     */
+    @ParameterizedTest
+    @LdapServersSource
+    public void testUnbind( TestLdapServer ldapServer ) throws Exception
+    {
+        StudioProgressMonitor monitor = getProgressMonitor();
+        ConnectionWrapper wrapper = getConnectionWrapper( monitor, ldapServer );
+        wrapper.connect( monitor );
+        wrapper.bind( monitor );
+        assertTrue( wrapper.isConnected() );
+
+        wrapper.unbind();
+        assertFalse( wrapper.isConnected() );
+
+        // second call on a closed wrapper must not fail
+        wrapper.unbind();
+        assertFalse( wrapper.isConnected() );
+    }
+
+
     @ParameterizedTest
     @LdapServersSource(except = LdapServerType.ApacheDS, reason = "OSGi issue when using WhoAmI extended operation in ApacheDS")
     public void testWhoAmIExtendedOperation( TestLdapServer ldapServer ) throws Exception
