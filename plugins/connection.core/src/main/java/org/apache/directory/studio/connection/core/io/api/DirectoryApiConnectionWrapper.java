@@ -108,6 +108,9 @@ public class DirectoryApiConnectionWrapper implements ConnectionWrapper
     /** The search request number */
     private static int searchRequestNum = 0;
 
+    /** The time in milliseconds to wait for the server to close the session after an UnbindRequest */
+    private static final long UNBIND_TIMEOUT_MILLIS = 1000L;
+
     /** The Studio connection  */
     private Connection connection;
 
@@ -504,6 +507,22 @@ public class DirectoryApiConnectionWrapper implements ConnectionWrapper
      */
     public void unbind()
     {
+        if ( isConnected() )
+        {
+            try
+            {
+                // close() only drops the socket; send an UnbindRequest so the server sees a clean close.
+                // unBind() waits until the server closes the session, limit that wait to the timeout of the unbind
+                ldapConnection.setTimeOut( UNBIND_TIMEOUT_MILLIS );
+                ldapConnection.unBind();
+            }
+            catch ( Exception e )
+            {
+                // Best effort: a failure to send the UnbindRequest (for example the server already closed the
+                // socket) is deliberately not reported, the connection is closed below in any case
+            }
+        }
+
         disconnect();
     }
 
